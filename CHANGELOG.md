@@ -6,15 +6,20 @@ fixes or polishes what is there.
 
 ## [Unreleased]
 
-## [0.5.0] - 2026-11-28
+## [0.5.0] - 2026-11-29
 
 ### Changed
-- Lobby now runs the tower's v2.20.0 page, so it needs a tower at API 2.44 or newer within 2.x. On an older tower the
+- Lobby now runs the tower's v2.22.0 page, so it needs a tower at API 2.51 or newer within 2.x. On an older tower the
   tower refuses it and `tower extensions` says why; Lobby 0.4.0 still runs there.
-- New from that page: drag the sidebar's edge to make it wider or narrower (double-click it for its usual width), and
-  drag the line above the shells to change their height. Each viewer's sizes are kept.
-- The settings, the rate limits and the new-shell picker open as the tower's own popovers, styled as Lobby's
-  menu-bar popovers were, with the Inbox setting where it was.
+- Settings open as the tower's settings dialog, in tabs (Appearance, Accessibility, Alerts, Layout, Extensions), from
+  the gear or ⌘K Settings…. The Inbox setting (Open, Folded or Off) is on the Layout tab, under the sidebar's sections.
+- A light/dark button in the sidebar's header flips the scheme for this browser.
+- The sidebar's foot folds the config path and the renderers under the page's own "config · renderers" button; Lobby's
+  version sits just before it, on the Extensions line, and shows whether the fold is open or not.
+- In a worker's header, the callsign copies on a press too, as the branch's copy button already did.
+- New from the tower's v2.20.0 page: drag the sidebar's edge to make it wider or narrower (double-click it for its
+  usual width), and drag the line above the shells to change their height. Each viewer's sizes are kept.
+- The rate limits and the new-shell picker open as the tower's own popovers, styled as Lobby's menu-bar popovers were.
 
 ## [0.4.0] - 2026-11-27
 
