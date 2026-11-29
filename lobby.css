@@ -357,9 +357,9 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
 .side-more > summary { display: flex; align-items: baseline; }
 .side-more > summary > span { flex: 1; }
 /* Lobby's version (lobby.js): quiet at the summary's end, pressed to copy what runs. */
-.side-more .lobby-version { padding: 0 var(--sp-2xs); border: 0; border-radius: 4px; background: none; color: var(--faint);
+:is(.side-more, .side-extensions) .lobby-version { padding: 0 var(--sp-2xs); border: 0; border-radius: 4px; background: none; color: var(--faint);
   font: 500 var(--fs-xs)/1.4 var(--mono); cursor: pointer; }
-.side-more .lobby-version:hover { color: var(--ink); background: color-mix(in oklab, var(--ink) 7%, transparent); }
+:is(.side-more, .side-extensions) .lobby-version:hover { color: var(--ink); background: color-mix(in oklab, var(--ink) 7%, transparent); }
 .side-more > summary::before { content: '›'; display: inline-block; width: 1em; transition: rotate .12s ease-out; }
 .side-more[open] > summary::before { rotate: 90deg; }
 .side-more > summary:hover { color: var(--ink); }
@@ -368,6 +368,10 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
    the fold's ›, its words in the summary's face. A pointer resting on it opens the list; a click, the full view. */
 .side .side-extensions { padding: var(--sp-s) var(--sp-xl) 0; }
 .side .side-extensions + .side-more { margin-top: 0; border-top: 0; }
+/* From v2.22 the page folds the config and renderers itself, its button at the end of the Extensions line: Lobby's
+   version stands just before it (lobby.js). */
+.side-extensions .lobby-version { margin-left: auto; }
+.side-extensions .lobby-version + tower-collapsible-button > .fold-open { margin-left: 0; }
 .side .extensions-open { gap: 0; margin: 0; padding: 0; border-radius: 0; background: none; color: var(--faint); font: var(--fs-xs)/1.4 var(--ui); }
 .side .extensions-open .lamp { margin-right: calc(1em - 7px); }
 .side .extensions-open b { margin-left: .35em; color: var(--muted); font-weight: 600; }
@@ -456,7 +460,7 @@ dialog.palette { margin-top: 16vh; border-radius: 14px; }
 .main [data-view] .hello .big { font: 700 var(--fs-3xl)/1.1 var(--display); letter-spacing: -.015em; text-transform: none; }
 } /* tower.views */
 @layer tower.page {
-.settings h2, .spawn-form h2 { font: 700 var(--fs-m)/1.2 var(--display); letter-spacing: 0; text-transform: none; }
+.settings h2, .spawn-form h2, #dialog [data-slot="dialog-title"] { font: 700 var(--fs-m)/1.2 var(--display); letter-spacing: 0; text-transform: none; }
 
 /* ── Popovers, sheets and the dock ──────────────────────────────────────────────────────────────────────────────── */
 

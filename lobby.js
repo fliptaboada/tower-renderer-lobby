@@ -24,9 +24,14 @@ import { esc, modelName } from '/lib/words.js'
   // goes beside it goes before that holder.
   const settingsAt = byId('settings-open').closest('tower-popover-button') ?? byId('settings-open')
   settingsAt.before(byId('board-sign'), make(`<button class="icon-btn stats-open" ${entries ? 'data-nav-view="tower/stats"' : 'data-side-view="stats"'} aria-label="stats" data-tip="stats: spend, work and waits, from the logs"><svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M2.5 13.5h11M4.5 11V8M8 11V4.5M11.5 11V6.5"/></svg></button>`))
-  const glance = make('<div class="glance"></div>')
-  byId('tally').before(glance)
-  glance.append(byId('tally'), byId('limits-bar'))
+  // From v2.22 the page puts the tally and the limits on one line of its own, which is the glance row as it is.
+  const line = byId('tally').closest('.tally-line')
+  if (line) line.classList.add('glance')
+  else {
+    const glance = make('<div class="glance"></div>')
+    byId('tally').before(glance)
+    glance.append(byId('tally'), byId('limits-bar'))
+  }
   if (!entries) {
     const switcher = /** @type {Element} */ (document.querySelector('.side-views'))
     switcher.remove()
@@ -40,9 +45,14 @@ import { esc, modelName } from '/lib/words.js'
     document.body.append(make('<div class="lobby-side-tabs" hidden><span class="lobby-side-anchor" data-side-view="floors"></span></div>'))
   }
   settingsAt.before(make(`<button type="button" class="icon-btn views-open" hidden aria-label="views"><svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1"/><rect x="9" y="9" width="4.5" height="4.5" rx="1"/></svg></button>`))
-  const more = make('<details class="side-more"><summary>Config and renderers</summary></details>')
-  byId('side-foot').before(more)
-  more.append(byId('side-foot'), byId('renderers'))
+  // From v2.22 the page folds the config path and the renderers itself, under its own button at the end of the
+  // Extensions line; there Lobby's version goes on that line, before the button, where it shows folded or not.
+  const fold = document.getElementById('side-fold')
+  const more = fold ? null : make('<details class="side-more"><summary>Config and renderers</summary></details>')
+  if (more) {
+    byId('side-foot').before(more)
+    more.append(byId('side-foot'), byId('renderers'))
+  }
 
   // Lobby's version, at the end of that fold's summary (where the page's own version, which lobby.css hides from the
   // brand, goes too): sync.sh stamps the build into a meta tag, VERSION's number with the commit it was built from.
@@ -57,12 +67,16 @@ import { esc, modelName } from '/lib/words.js'
     copyText(said).then(() => (version.dataset.tip = 'copied'), (/** @type {Error} */ err) => (version.dataset.tip = err.message))
     setTimeout(() => (version.dataset.tip = `${said}. Press to copy it`), 1400)
   })
-  const summary = /** @type {HTMLElement} */ (more.querySelector('summary'))
-  summary.replaceChildren(Object.assign(document.createElement('span'), { textContent: 'Config and renderers' }), version)
+  if (more) {
+    const summary = /** @type {HTMLElement} */ (more.querySelector('summary'))
+    summary.replaceChildren(Object.assign(document.createElement('span'), { textContent: 'Config and renderers' }), version)
+  } else /** @type {HTMLElement} */ (fold?.querySelector('tower-collapsible-button')).before(version)
 }
 
 // The tally draws every status with its count, zeros included; a count at zero is marked `zero` so the glance row
-// shows only what is there. The waits' pill says "waiting" rather than the page's "waiting on you". The page redraws
+// shows only what is there. The waits' pill says "waiting" rather than the page's "waiting on you". From v2.22 the page
+// draws a chip's word for screen readers only and no chip at zero: the word is shown again beside it, hidden from
+// screen readers, which read the page's own. The page redraws
 // the tally on each board, so the marks and the words follow its mutations, written only when they differ so the
 // observer settles.
 //
@@ -77,6 +91,12 @@ const mark = () => {
     if (word) {
       const span = Object.assign(document.createElement('span'), { className: 'chip-word', textContent: chip.matches('.waits') ? 'waiting' : word.textContent?.trim() })
       word.replaceWith(' ', span)
+    }
+    const said = chip.querySelector(':scope > .sr-only')
+    if (said && !chip.querySelector(':scope > .chip-word')) {
+      const span = Object.assign(document.createElement('span'), { className: 'chip-word', textContent: chip.matches('.waits') ? 'waiting' : said.textContent?.trim() })
+      span.setAttribute('aria-hidden', 'true')
+      said.after(span)
     }
     const kept = chip.querySelector(':scope > .chip-word')
     if (kept && chip.matches('.waits') && kept.textContent !== 'waiting') kept.textContent = 'waiting'
@@ -349,14 +369,37 @@ const drawInbox = () => {
 // and whenever what it shows changes, so the section is added again after each paint; the page compares its HTML
 // with what it painted last, not with the popover's, so an addition stays until its next real paint. From v2.20 the
 // popover is a <tower-popover> that paints into its body, a few levels down, hence the subtree.
-const settingsPop = /** @type {HTMLElement} */ (document.getElementById('settings'))
+//
+// From v2.22 settings is a dialog of tabs (`tower/settings`, drawn in the page's #dialog), each tab a region of views.
+// The section goes on the Layout tab, after the sidebar's sections, as a view-root of its own; the region keeps only
+// its own views, so it is put back whenever the dialog draws, written again only when the choice changes. Its control
+// is a <tower-choice>, as the dialog's others, whose `valuechange` says the choice.
+const settingsPop = /** @type {HTMLElement} */ (document.getElementById('settings') ?? document.getElementById('dialog'))
+const settingsDialog = !document.getElementById('settings')
 const INBOX_LABEL = { open: 'Open', folded: 'Folded', off: 'Off' }
 const INBOX_MEANS = {
   open: 'who waits on you, above the floors: a few rows high, the rest a scroll away',
   folded: 'the inbox folded to its count, unfolded from its head',
   off: 'no inbox: the glance row\'s "waiting on you" counts the waits',
 }
+const drawInboxTab = () => {
+  const tab = settingsPop.querySelector('[data-view="tower/settings"] [data-region="settings.layout"]')
+  if (!tab) return
+  const mode = inboxMode()
+  const was = /** @type {HTMLElement | null} */ (tab.querySelector(':scope > .lobby-inbox-pref'))
+  if (was?.dataset.mode === mode) return
+  const options = INBOX_MODES.map((m) => ({ value: m, label: INBOX_LABEL[m], tip: INBOX_MEANS[m], data: { 'lobby-inbox': m } }))
+  const fresh = /** @type {HTMLElement} */ (document.createRange().createContextualFragment(`<div class="view-root lobby-inbox-pref" data-mode="${mode}">${section('Inbox', 'this browser', `<tower-choice label="inbox" value="${mode}" options="${esc(JSON.stringify(options))}" data-lobby-inbox="" data-owned="children"></tower-choice>`)}</div>`).firstElementChild)
+  if (was) was.replaceWith(fresh)
+  else (tab.querySelector(':scope > [data-view="tower/settings-sections"]') ?? tab.firstElementChild)?.after(fresh)
+}
+document.addEventListener('valuechange', (e) => {
+  if (!/** @type {Element} */ (e.target).matches?.('tower-choice[data-lobby-inbox]')) return
+  const mode = /** @type {CustomEvent<{ value: string | null }>} */ (e).detail.value
+  if (isMode(mode)) setInboxMode(/** @type {InboxMode} */ (mode))
+})
 const drawInboxSetting = () => {
+  if (settingsDialog) return drawInboxTab()
   const host = settingsPop.querySelector(':scope > .settings, [data-tower-popover="body"] > .settings')
   if (!host) return
   const html = section('Inbox', 'who waits on you, in the sidebar', `<div class="seg" role="group" aria-label="inbox">${INBOX_MODES.map((m) => choice('data-lobby-inbox', m, INBOX_LABEL[m], INBOX_MEANS[m], m === inboxMode())).join('')}</div>`)
