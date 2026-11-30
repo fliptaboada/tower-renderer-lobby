@@ -1,6 +1,6 @@
 # The tower's page in page/: RegiByte/the-tower's renderers/page at this commit, unchanged, the one Lobby was last
 # checked with. sync.sh builds Lobby from it on a tower whose API has the same major and this minor or newer; the
 # nightly check moves it forward in a pull request once a newer upstream passes.
-commit=2f1f69707fa57363d24406626704f06bf71fa236
-tag=v2.22.0
-api=2.51
+commit=b01609f1760fdbf910ddedc12100a1440b16bc75
+tag=v2.24.0
+api=2.57

@@ -6,10 +6,10 @@ fixes or polishes what is there.
 
 ## [Unreleased]
 
-## [0.5.0] - 2026-11-29
+## [0.5.0] - 2026-11-30
 
 ### Changed
-- Lobby now runs the tower's v2.22.0 page, so it needs a tower at API 2.51 or newer within 2.x. On an older tower the
+- Lobby now runs the tower's v2.24.0 page, so it needs a tower at API 2.57 or newer within 2.x. On an older tower the
   tower refuses it and `tower extensions` says why; Lobby 0.4.0 still runs there.
 - Settings open as the tower's settings dialog, in tabs (Appearance, Accessibility, Alerts, Layout, Extensions), from
   the gear or ⌘K Settings…. The Inbox setting (Open, Folded or Off) is on the Layout tab, under the sidebar's sections.
@@ -20,6 +20,11 @@ fixes or polishes what is there.
 - New from the tower's v2.20.0 page: drag the sidebar's edge to make it wider or narrower (double-click it for its
   usual width), and drag the line above the shells to change their height. Each viewer's sizes are kept.
 - The rate limits and the new-shell picker open as the tower's own popovers, styled as Lobby's menu-bar popovers were.
+- New from the tower's v2.23.0 and v2.24.0 pages: a worker's Brief shows each conversation whole, every message as a
+  bubble headed by its callsign, with an "N new" button while you read above its end. A markdown file a worker shows
+  opens in a tab of its own with a toolbar (Contents, where the column sits, Copy); the sides of its contents and
+  section actions are under Settings > Layout > Documents. Drafts are written in a markdown editor that formats a
+  selection and offers blocks on /.
 
 ## [0.4.0] - 2026-11-27
 
