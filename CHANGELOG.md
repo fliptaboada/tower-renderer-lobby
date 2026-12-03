@@ -6,11 +6,11 @@ fixes or polishes what is there.
 
 ## [Unreleased]
 
-## [0.5.0] - 2026-11-30
+## [0.5.0] - 2026-12-03
 
 ### Changed
-- Lobby now runs the tower's v2.24.0 page, so it needs a tower at API 2.57 or newer within 2.x. On an older tower the
-  tower refuses it and `tower extensions` says why; Lobby 0.4.0 still runs there.
+- Lobby now runs the tower's v2.26.2 page, so it needs a tower at API 2.59 or newer within 2.x (v2.26.0 and later).
+  On an older tower the tower refuses it and `tower extensions` says why; Lobby 0.4.0 still runs there.
 - Settings open as the tower's settings dialog, in tabs (Appearance, Accessibility, Alerts, Layout, Extensions), from
   the gear or ⌘K Settings…. The Inbox setting (Open, Folded or Off) is on the Layout tab, under the sidebar's sections.
 - A light/dark button in the sidebar's header flips the scheme for this browser.
@@ -25,6 +25,10 @@ fixes or polishes what is there.
   opens in a tab of its own with a toolbar (Contents, where the column sits, Copy); the sides of its contents and
   section actions are under Settings > Layout > Documents. Drafts are written in a markdown editor that formats a
   selection and offers blocks on /.
+- New from the tower's v2.25.0 to v2.26.2 pages: ⌥W lets a stranded worker go, as it sends a running one home, and
+  the Resume on the "Sent … home" toast resumes the worker that was sent home. In the markdown editor, N, ? and Escape
+  type instead of jumping to the next waiting worker, opening the keys sheet or closing the editor, and the toolbar
+  opens above where the selection starts.
 
 ## [0.4.0] - 2026-11-27
 
