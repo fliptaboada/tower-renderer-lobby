@@ -9,7 +9,7 @@ fixes or polishes what is there.
 ## [0.5.0] - 2026-12-03
 
 ### Changed
-- Lobby now runs the tower's v2.26.2 page, so it needs a tower at API 2.59 or newer within 2.x (v2.26.0 and later).
+- Lobby now runs the tower's v2.28.0 page, so it needs a tower at API 2.65 or newer within 2.x (v2.28.0 and later).
   On an older tower the tower refuses it and `tower extensions` says why; Lobby 0.4.0 still runs there.
 - Settings open as the tower's settings dialog, in tabs (Appearance, Accessibility, Alerts, Layout, Extensions), from
   the gear or ⌘K Settings…. The Inbox setting (Open, Folded or Off) is on the Layout tab, under the sidebar's sections.
@@ -29,6 +29,10 @@ fixes or polishes what is there.
   the Resume on the "Sent … home" toast resumes the worker that was sent home. In the markdown editor, N, ? and Escape
   type instead of jumping to the next waiting worker, opening the keys sheet or closing the editor, and the toolbar
   opens above where the selection starts.
+- New from the tower's v2.27.0 and v2.28.0 pages: on a phone-sized touch screen, Lobby offers the tower's phone view
+  once (Open the phone view, or close the offer). The page takes the board as changes rather than whole, keeps a
+  resumed worker's earlier sessions in its Brief only while their fold is open, and rewrites its clock only where
+  the words changed, so a busy tower costs the page less. "N new" in the Brief now counts on a resumed worker too.
 
 ## [0.4.0] - 2026-11-27
 
