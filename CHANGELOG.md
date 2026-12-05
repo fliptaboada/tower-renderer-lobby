@@ -9,7 +9,7 @@ fixes or polishes what is there.
 ## [0.5.0] - 2026-12-03
 
 ### Changed
-- Lobby now runs the tower's v2.28.0 page, so it needs a tower at API 2.65 or newer within 2.x (v2.28.0 and later).
+- Lobby now runs the tower's v2.35.0 page, so it needs a tower at API 2.76 or newer within 2.x (v2.35.0 and later).
   On an older tower the tower refuses it and `tower extensions` says why; Lobby 0.4.0 still runs there.
 - Settings open as the tower's settings dialog, in tabs (Appearance, Accessibility, Alerts, Layout, Extensions), from
   the gear or ⌘K Settings…. The Inbox setting (Open, Folded or Off) is on the Layout tab, under the sidebar's sections.
@@ -33,6 +33,10 @@ fixes or polishes what is there.
   once (Open the phone view, or close the offer). The page takes the board as changes rather than whole, keeps a
   resumed worker's earlier sessions in its Brief only while their fold is open, and rewrites its clock only where
   the words changed, so a busy tower costs the page less. "N new" in the Brief now counts on a resumed worker too.
+- New from the tower's v2.29.0 to v2.35.0 pages: what an extension offers on a document's section (narrate's
+  Listen, for one) opens from a ⋯ level with each heading, sub-headings included, instead of a column beside the
+  document. A file an archived worker showed opens as a tab of that worker. A worker's chat offers its terminal only
+  where the page can open one.
 
 ## [0.4.0] - 2026-11-27
 
