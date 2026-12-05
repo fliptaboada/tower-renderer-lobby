@@ -1,15 +1,14 @@
 import { boardSubject, callOf, can, cardSubject, crewFoldsOf, crewTreeIn, dutyOrderIn, floorSubject, goneHome, goneHomeLine, hiresBy, orderMoving, projectOfKey, workerKeyOf, workersIn } from '/lib/board.js'
 import { addedTidyOf, ATTENTION_NAME, branchLine, carriedLine, editedRows, extraUsageLine, gistLine, goneBases, heededAsks, heededWaits, heldActions, keptBranchLines, lampOf, mainUnreadHtml, LIMITS_STALE_MS, limitsFromTitle, loudest, paceLine, pairLineOf, pastCount, renderersHtml, resetLine, risky, satellitesOf, shelfKind, shelfSource, statusName, statusTitle, statusWord, strandedOf, SUBAGENT_FADE_MS, subagentTitle, tidyLine, tidyRowAsk, tidyRows, verbHint, verbLabel, WAITING_NAME, weekElapsed, WORKTREE_STATE_NAME, WORKTREE_VERB_NAME, worktreeBranch, worktreeRisk } from '/lib/cards.js'
-import { placeOnOpen } from '/lib/chrome.js'
 import { subjectAreaHtml, subjectButtonHtml, subjectHtml } from '/lib/elements.js'
 import { keyshortcuts } from '/lib/keys.js'
-import { addedActions, badgesOf, exemptionsOf, isOnScreen, lineId, overflowOf, rankedBadges, rankedLines } from '/lib/layout.js'
+import { addedActions, badgesOf, drawnActions, exemptionsOf, isOnScreen, lineId, overflowOf, rankedBadges, rankedLines } from '/lib/layout.js'
 import { ICON, keyedTip, morphPanel, originIcon, SHELF_ICON, withIcons } from '/lib/view.js'
 import { domId } from '/lib/morph.js'
 import { base, esc, noun, plural, span } from '/lib/words.js'
 import { commandProbes, PROBE_ATTENTION, probeLine, probeTitle } from './clients.js'
 import { onDuty, lineOf, $, fillOf, told } from './kit.js'
-import { actionsHtml, asksHtml, badgeHtml, badgesHtml, drawCount, drawnActions, iconButtonsHtml, moreOf } from './added.js'
+import { actionsHtml, asksHtml, badgeHtml, badgesHtml, drawCount, iconButtonsHtml, moreOf } from './added.js'
 
 /**
  * @import { Attention, Board, Card, CommandLimits, Floor, FloorBranch, FloorWorktree, RateLimit, ShelfEntry, Subject, Unresumable } from '/lib/board.js'
@@ -27,6 +26,9 @@ import { actionsHtml, asksHtml, badgeHtml, badgesHtml, drawCount, drawnActions, 
  * worktree), its subagents and its verbs.
  * @typedef {{ callsign: string, selected: boolean, calls: boolean, adds: { by: string, lines: string, badges: string, note: string }, branch: string, satellites: string, act: string }} RowParts
  */
+
+/** What the sidebar foot's fold button says: what unfolding it shows. */
+const FOOT_FOLD_LABEL = 'config · renderers'
 
 /**
  * A worker's row in the sidebar, from its card and the parts the sidebar reads around it: also what a theme's preview
@@ -107,7 +109,7 @@ export async function sidebar(deps) {
   /** Whether the viewer keeps region `id`'s buttons on screen (`LayoutEntry.onScreen`). @param {string} id */
   const onScreen = (id) => isOnScreen(regionLayout(id).entry)
 
-  /** What region `id` draws of `actions` under its layout (`drawnActions`). @template {Added<Action>} A @param {string} id @param {A[]} actions */
+  /** What region `id` draws of `actions` under its layout (`drawnActions`). @param {string} id @param {Added<Action>[]} actions */
   const shownIn = (id, actions) => drawnActions(regionLayout(id).entry, actions)
 
   /** @param {string} text */
@@ -384,7 +386,7 @@ export async function sidebar(deps) {
 
   /** The page's own buttons beside a floor's directory (`floor.dirs`): a new shell, the editor, the repository on the web. @param {Floor} f @param {string} dir */
   const dirButtonsHtml = (f, dir) => `${shellButtonHtml(f, dir, base(dir))}
-    ${can(f, 'editor') ? `<button class="icon-btn" data-open="${esc(dir)}" data-open-project="${esc(f.id)}" aria-label="open ${esc(base(dir))} in your editor" data-tip="open ${esc(dir)} in a new window of your editor">${ICON.editor}</button>` : ''}
+    ${can(f, 'editor') ? `<button class="icon-btn" data-open-dir="${esc(dir)}" data-open-project="${esc(f.id)}" aria-label="open ${esc(base(dir))} in your editor" data-tip="open ${esc(dir)} in a new window of your editor">${ICON.editor}</button>` : ''}
     ${origins[dir] ? `<a class="icon-btn" href="${esc(origins[dir])}" target="_blank" rel="noreferrer" aria-label="${esc(base(dir))} on the web" data-tip="${esc(origins[dir])}">${originIcon(origins[dir])}</a>` : ''}`
 
   /**
@@ -413,7 +415,7 @@ export async function sidebar(deps) {
     ${!resumable ? '' : heldWhy('resume') ? heldHtml('resume', `resume ${resumable.callsign}`, ICON.resume, 'icon-btn') : `<button class="icon-btn" data-resume="${esc(JSON.stringify(callOf(resumable, 'resume')))}" aria-label="resume ${resumable.callsign}" data-tip="resume ${resumable.callsign}, its last worker">${ICON.resume}</button>`}
     ${w.actions.map((a) => wtVerbHtml(w.name, a)).join('')}
     ${w.state === 'lost' ? '' : shellButtonHtml(f, where, w.name)}
-    ${w.state !== 'lost' && can(f, 'editor') ? `<button class="icon-btn" data-open="${esc(where)}" data-open-project="${esc(f.id)}" aria-label="open ${esc(w.name)} in your editor" data-tip="open ${esc(where)} in a new window of your editor">${ICON.editor}</button>` : ''}
+    ${w.state !== 'lost' && can(f, 'editor') ? `<button class="icon-btn" data-open-dir="${esc(where)}" data-open-project="${esc(f.id)}" aria-label="open ${esc(w.name)} in your editor" data-tip="open ${esc(where)} in a new window of your editor">${ICON.editor}</button>` : ''}
     ${workers.length ? `<span class="who-line">${workers.map((c) => `<a class="who" href="#${c.id}" data-tip="${esc(`${c.callsign} · ${statusName(c)}`)}">${c.callsign}</a> <span>${esc(statusName(c))}</span>`).join(' · ')}</span>` : ''}
   </div>`
   }
@@ -634,7 +636,7 @@ export async function sidebar(deps) {
   /** The limits folded into one chip: the tightest limit's name and percentage, loud once it is hot. @param {number} now */
   const limitsPill = (now) => {
     const all = board().limits.flatMap((entry) => entry.rateLimits)
-    if (!all.length) return { cls: 'chip quiet', html: '<span class="lamp"></span>no limits read', tip: 'no rate-limit reading yet: click for the probe that reads them' }
+    if (!all.length) return { cls: 'chip quiet', html: '<span class="lamp"></span>–<span class="sr-only"> no limits read</span>', tip: 'no limits read: no rate-limit reading yet, click for the probe that reads them' }
     const { limit: r, entry } = tightestLimit()
     const tone = limitTone(r.percentUsed)
     const name = r.kind.replace('five_hour', '5h').replace('seven_day', 'week').replaceAll('_', ' ')
@@ -649,17 +651,17 @@ export async function sidebar(deps) {
     const now = Date.now()
     const pill = limitsPill(now)
     const open = $('limits-open')
-    open.className = pill.cls
-    open.dataset.tip = pill.tip
+    // Written only where changed: this runs every second, and each write has the page's style worked out again.
+    if (open.className !== pill.cls) open.className = pill.cls
+    if (open.dataset.tip !== pill.tip) open.dataset.tip = pill.tip
     if (open.innerHTML !== pill.html) open.innerHTML = pill.html
-    morphPanel($('limits'), limitsHtml(now))
+    morphPanel($('limits').body, limitsHtml(now))
   }
-  placeOnOpen($('limits'), () => $('limits-open'))
 
   /** The collapsed sidebar: a way back, the waiting count, and a lamp per session on duty, each by its card's id. */
   /** @param {number} waiting */
   const railHtml = (waiting) =>
-    `<button class="icon-btn" data-side aria-label="show the sidebar" ${keyedTip(board().keys, 'show the sidebar', 'sidebar')}>${ICON.sidebar}</button>
+    `<button class="icon-btn" data-toggle-side aria-label="show the sidebar" ${keyedTip(board().keys, 'show the sidebar', 'sidebar')}>${ICON.sidebar}</button>
   ${waiting ? `<span class="count" data-tip="waiting on you">${waiting}<span class="sr-only"> waiting on you</span></span>` : ''}
   ${dutyOrderIn(board(), viewer().crewsOrder).map((c) => {
       const title = esc(callsign(c.id) + ' · ' + statusName(c) + (gistLine(c) ? ' · ' + gistLine(c) : ''))
@@ -681,13 +683,40 @@ export async function sidebar(deps) {
     document.body.classList.remove('drawer')
   }
 
+  /** The sidebar's split resizes it only at its full width: a rail or a drawer keeps its own. */
+  const fitSplit = () => $('side-split').toggleAttribute('disabled', narrow.matches || document.body.classList.contains('collapsed'))
+  narrow.addEventListener('change', fitSplit)
+
   const COLLAPSED_KEY = 'side.collapsed'
   function toggleSide() {
     if (narrow.matches) return document.body.classList.toggle('drawer')
     document.body.classList.toggle('collapsed')
+    fitSplit()
     tower.store.set(COLLAPSED_KEY, document.body.classList.contains('collapsed'))
   }
   document.body.classList.toggle('collapsed', (await tower.store.get(COLLAPSED_KEY)) === true)
+  fitSplit()
+
+  /** The sidebar's width in px, as this viewer last dragged it: kept in `tower.store`, absent until they do. */
+  const WIDTH_KEY = 'side.width'
+  /** @param {number | null} px */
+  const holdWidth = (px) => (px === null ? $('side-split').removeAttribute('size') : $('side-split').setAttribute('size', `${px}px`))
+  const keptWidth = await tower.store.get(WIDTH_KEY)
+  if (typeof keptWidth === 'number') holdWidth(keptWidth)
+  $('side-split').addEventListener('sizecommit', (e) => {
+    if (e.target !== e.currentTarget) return
+    const px = /** @type {CustomEvent<{ value: number | null }>} */ (e).detail.value
+    tower.store.set(WIDTH_KEY, px)
+    holdWidth(px)
+  })
+
+  /** Whether this viewer keeps the sidebar's foot unfolded: kept in `tower.store`, folded until they unfold it. */
+  const FOOT_KEY = 'side.foot'
+  const fold = /** @type {HTMLElement & { open: boolean }} */ ($('side-fold'))
+  fold.open = (await tower.store.get(FOOT_KEY)) === true
+  fold.addEventListener('openchange', (e) => e.target === fold && tower.store.set(FOOT_KEY, /** @type {CustomEvent<{ value: boolean }>} */ (e).detail.value))
+  $('fold-open').innerHTML = `${FOOT_FOLD_LABEL}${ICON.caret}`
+  $('fold-open').dataset.tip = 'the config file and the other renderers: fold or unfold them'
 
   $('keys-open').innerHTML = ICON.help
   $('side-hide').innerHTML = ICON.sidebar

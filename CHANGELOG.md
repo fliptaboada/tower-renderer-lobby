@@ -6,6 +6,38 @@ fixes or polishes what is there.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-03
+
+### Changed
+- Lobby now runs the tower's v2.35.0 page, so it needs a tower at API 2.76 or newer within 2.x (v2.35.0 and later).
+  On an older tower the tower refuses it and `tower extensions` says why; Lobby 0.4.0 still runs there.
+- Settings open as the tower's settings dialog, in tabs (Appearance, Accessibility, Alerts, Layout, Extensions), from
+  the gear or ⌘K Settings…. The Inbox setting (Open, Folded or Off) is on the Layout tab, under the sidebar's sections.
+- A light/dark button in the sidebar's header flips the scheme for this browser.
+- The sidebar's foot folds the config path and the renderers under the page's own "config · renderers" button; Lobby's
+  version sits just before it, on the Extensions line, and shows whether the fold is open or not.
+- In a worker's header, the callsign copies on a press too, as the branch's copy button already did.
+- New from the tower's v2.20.0 page: drag the sidebar's edge to make it wider or narrower (double-click it for its
+  usual width), and drag the line above the shells to change their height. Each viewer's sizes are kept.
+- The rate limits and the new-shell picker open as the tower's own popovers, styled as Lobby's menu-bar popovers were.
+- New from the tower's v2.23.0 and v2.24.0 pages: a worker's Brief shows each conversation whole, every message as a
+  bubble headed by its callsign, with an "N new" button while you read above its end. A markdown file a worker shows
+  opens in a tab of its own with a toolbar (Contents, where the column sits, Copy); the sides of its contents and
+  section actions are under Settings > Layout > Documents. Drafts are written in a markdown editor that formats a
+  selection and offers blocks on /.
+- New from the tower's v2.25.0 to v2.26.2 pages: ⌥W lets a stranded worker go, as it sends a running one home, and
+  the Resume on the "Sent … home" toast resumes the worker that was sent home. In the markdown editor, N, ? and Escape
+  type instead of jumping to the next waiting worker, opening the keys sheet or closing the editor, and the toolbar
+  opens above where the selection starts.
+- New from the tower's v2.27.0 and v2.28.0 pages: on a phone-sized touch screen, Lobby offers the tower's phone view
+  once (Open the phone view, or close the offer). The page takes the board as changes rather than whole, keeps a
+  resumed worker's earlier sessions in its Brief only while their fold is open, and rewrites its clock only where
+  the words changed, so a busy tower costs the page less. "N new" in the Brief now counts on a resumed worker too.
+- New from the tower's v2.29.0 to v2.35.0 pages: what an extension offers on a document's section (narrate's
+  Listen, for one) opens from a ⋯ level with each heading, sub-headings included, instead of a column beside the
+  document. A file an archived worker showed opens as a tab of that worker. A worker's chat offers its terminal only
+  where the page can open one.
+
 ## [0.4.0] - 2026-11-27
 
 ### Changed
@@ -133,7 +165,8 @@ fixes or polishes what is there.
 - Lobby's version at the foot of the sidebar, which copies a line for a bug report.
 - The MIT license.
 
-[Unreleased]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.3.7...v0.4.0
 [0.3.7]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.3.6...v0.3.7
 [0.3.6]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.3.5...v0.3.6

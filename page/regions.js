@@ -2,15 +2,14 @@ import { can, findCard, parentOf, shownSubject } from '/lib/board.js'
 import { shownFrom } from '/lib/brief.js'
 import { subjectAreaHtml, subjectButtonHtml } from '/lib/elements.js'
 import { heldActions, shownKey, shownTitle } from '/lib/cards.js'
-import { addedActions, offeredIn, ordered, overflowOf, paneShows, pickView, placedEntries, sectionViews, shownOf } from '/lib/layout.js'
+import { addedActions, drawnActions, offeredIn, ordered, overflowOf, paneShows, pickView, placedEntries, sectionViews, shownOf } from '/lib/layout.js'
 import { panesOf } from '/lib/keys.js'
 import { domId } from '/lib/morph.js'
 import { menuPins, subjectMenu } from '/lib/palette.js'
 import { mountTermView } from '/lib/terminal.js'
 import { ICON, keyedTip, morphPanel, viewHost } from '/lib/view.js'
 import { ago, esc } from '/lib/words.js'
-import { actionsHtml, badgesHtml, drawnActions, iconActionsHtml } from './added.js'
-import { menu } from './menu.js'
+import { actionsHtml, badgesHtml, iconActionsHtml } from './added.js'
 
 /**
  * @import { Board, Card, CardShown, Subject } from '/lib/board.js'
@@ -20,8 +19,11 @@ import { menu } from './menu.js'
  * @import { JobStream, ShellStream, TermFont, TermViewHandle } from '/lib/terminal.js'
  * @import { Bus, CommandKit, Hosted, Location, Pane, RegionHandle, Tab, TabWords, View } from '/lib/view.js'
  * @import { MenuPin } from '/lib/palette.js'
- * @import { MenuItem } from './menu.js'
+ * @import { MenuItem, TowerMenu } from './kit.js'
  */
+
+/** How many tab rows have drawn their "+n ▾" menu on this page: each one's menu gets an id of its own. */
+let tabMenus = 0
 
 /**
  * What a tabs region of the main pane's worker reads from the page's location and tells it: the tab the location names
@@ -38,7 +40,7 @@ import { menu } from './menu.js'
  *   kit: readonly KitMember[],
  *   termFont: () => TermFont,
  *   run: (id: string, e: KeyboardEvent) => boolean,
- *   commandKit: CommandKit & { go: (location: Location) => void, href: (to: Subject | Location) => string, location: () => Location | undefined, spawn: (on: Subject, open: () => boolean) => Promise<string | undefined> },
+ *   commandKit: CommandKit & { displays: (subject: Subject | string, opts?: import("/lib/view.js").DisplayOpts) => boolean, go: (location: Location) => void, href: (to: Subject | Location) => string, location: () => Location | undefined, spawn: (on: Subject, open: () => boolean) => Promise<string | undefined> },
  *   tower: Tower,
  *   contributions: (el: HTMLElement, id: string, subject: Subject, options: { omit?: string[] }) => RegionHandle,
  *   subjectOf: (key: string) => Subject | undefined,
@@ -481,8 +483,7 @@ export function regions(deps) {
     }
 
     /**
-     * The menu form: the tabs that fit on one row, the rest behind "+n ▾" after them, a menu of them
-     * (`/menu.js`). The tabs a pane chord opens and the open tab are always drawn, their labels cut short when even they
+     * The menu form: the tabs that fit on one row, the rest behind "+n ▾" after them, a `<tower-menu>` of them. The tabs a pane chord opens and the open tab are always drawn, their labels cut short when even they
      * don't fit; the tab last picked from the menu is drawn next while it fits, then the others fill what room is left
      * in the layout's order, each drawn where that order puts it. Each tab's width is read while every tab is drawn,
      * and remembered by what it draws until the row's width or the type changes.
@@ -498,16 +499,22 @@ export function regions(deps) {
       const list = document.createElement('span')
       list.className = 'tab-set tabs-menu'
       const more = document.createElement('button')
+      more.type = 'button'
       more.className = 'pane-tab tabs-more'
       more.hidden = true
+      const listed = /** @type {TowerMenu} */ (document.createElement('tower-menu'))
+      listed.id = `tabs-more-${++tabMenus}`
+      listed.dataset.owned = 'children'
+      const opens = document.createElement('tower-menu-button')
+      opens.setAttribute('for', listed.id)
+      opens.dataset.owned = 'children'
+      opens.append(more)
       const addsAt = document.createElement('span')
       addsAt.className = 'tabs-adds'
-      strip.append(owner, list, more, addsAt)
-      const listed = menu(more, {
-        run: (item) => {
-          const t = tabsOf().find((t) => itemKey(t) === item.key)
-          if (t) (swapped = t.key), pick(t)
-        },
+      strip.append(owner, list, opens, listed, addsAt)
+      listed.addEventListener('action', (e) => {
+        const t = tabsOf().find((t) => itemKey(t) === /** @type {CustomEvent<{ value: string }>} */ (e).detail.value)
+        if (t) (swapped = t.key), pick(t)
       })
       /** The tab last picked from the menu. @type {string | undefined} */
       let swapped
@@ -562,7 +569,7 @@ export function regions(deps) {
       /** @param {TabOf} t @returns {MenuItem} */
       const itemOf = (t) => {
         const words = wordsOf(t)
-        return { t: 'item', key: itemKey(t), label: t.showing ? shownTitle(t.showing) : t.view.words.label, ...(words.text && { hint: words.text }) }
+        return { value: itemKey(t), label: t.showing ? shownTitle(t.showing) : t.view.words.label, ...(words.text && { hint: words.text }) }
       }
 
       return {
@@ -580,12 +587,12 @@ export function regions(deps) {
           const said = `More tabs of ${card.callsign}: ${tucked.length}`
           more.setAttribute('aria-label', said)
           more.dataset.tip = said
-          listed.draw({ header: '', entries: tucked.map(itemOf) })
-          if (!tucked.length) listed.close()
+          listed.items = tucked.map(itemOf)
+          if (!tucked.length && listed.open) listed.api.close()
         },
         resized: () => strip.clientWidth !== room && draw(),
         remeasure: () => ((room = -1), draw()),
-        close: () => (listed.remove(), strip.replaceChildren()),
+        close: () => strip.replaceChildren(),
       }
     }
 
@@ -985,7 +992,7 @@ export function regions(deps) {
       const words = wordsOf(view)
       const open = !folded(view.id)
       const tally = words?.text ? `<b class="section-tally${words.tone === 'unseen' ? ' unseen' : ''}"${words.tip ? ` data-tip="${esc(words.tip)}"` : ''}>${esc(words.text)}</b>` : ''
-      return `<section class="side-section" id="${esc(domId(place, view.id))}" data-section="${esc(view.id)}"${open ? '' : ' data-folded'}${words ? '' : ' hidden'}>
+      return `<section class="side-section" id="${esc(domId(place, view.id))}" data-board-section="${esc(view.id)}"${open ? '' : ' data-folded'}${words ? '' : ' hidden'}>
         <button class="section-head" aria-expanded="${open}" data-fold-section="${esc(view.id)}" data-tip="${esc(words?.hint ?? view.words.hint ?? view.words.label)}">${ICON.caret}<span class="eyebrow">${esc(view.words.label)}</span>${tally}</button>
         <div class="section-body" data-owned data-section-body="${esc(view.id)}"></div></section>`
     }
@@ -1049,12 +1056,14 @@ export function regions(deps) {
     return {
       /** The entries in place and those behind the region's menu. */
       placed: () => placedEntries({ board: board(), views: views(), regions: declared(), layout: layout(), kit: deps.kit, main: region() }, region()),
+      /** The form the row is drawn in: `menu`, what doesn't fit behind More…, or `wrap`. @returns {Overflow} */
+      form: () => overflowOf(/** @type {Region & { overflows: Overflow[] }} */ (region()), layout()[id]),
       /** `drawn` as entries, the one `current` names marked. @param {View[]} drawn @param {string | undefined} current */
       html: (drawn, current) => drawn.map((v) => entryHtml(v, v.id === current)).join(''),
-      /** `view` as its menu's item, keyed `key`, its tally as the hint. @param {View} view @param {string} key @returns {MenuItem} */
+      /** `view` as its menu's item, valued `key`, its tally as the hint. @param {View} view @param {string} key @returns {MenuItem} */
       item: (view, key) => {
         const text = wordsOf(view)?.text
-        return { t: 'item', key, label: view.words.label, ...(text && { hint: text }) }
+        return { value: key, label: view.words.label, ...(text && { hint: text }) }
       },
     }
   }
@@ -1083,8 +1092,9 @@ export function regions(deps) {
       delete el.dataset.subject
     }
 
+    /** Its own closing, not a list or a menu inside its view closing, whose `openchange` bubbles through it. */
     el.addEventListener('openchange', (e) => {
-      if (!(/** @type {CustomEvent<{ value: boolean }>} */ (e).detail.value)) drop()
+      if (e.target === el && !(/** @type {CustomEvent<{ value: boolean }>} */ (e).detail.value)) drop()
     })
 
     /** Closes it from code, which fires no `openchange`, and closes its view. */
@@ -1096,15 +1106,20 @@ export function regions(deps) {
     return {
       /** Whether the dialog holds a view. */
       isOpen: () => held !== undefined,
-      /** Opens it on `view` drawing `subject`, the view already there kept when it is the same. @param {View} view @param {Subject} subject */
-      open(view, subject) {
-        if (held?.view === view.id && held.key === subject.key) return
+      /**
+       * Opens it on `view` drawing `subject` with `options` over the layout's, the view already there kept when it is
+       * the same and handed `options` when given.
+       * @param {View} view @param {Subject} subject @param {Record<string, unknown>} [options]
+       */
+      open(view, subject, options) {
+        const laid = layout()[id]?.options?.[view.id] ?? {}
+        if (held?.view === view.id && held.key === subject.key) return void (options && held.hosted.options({ ...laid, ...options }))
         drop()
         const root = Object.assign(document.createElement('div'), { className: 'view-root' })
         el.body.append(root)
         el.setAttribute('label', view.words.label)
         el.dataset.subject = subject.key
-        const hosted = hosting.mountView(view, root, subject, { scale: 'dialog', options: layout()[id]?.options?.[view.id] ?? {} })
+        const hosted = hosting.mountView(view, root, subject, { scale: 'dialog', options: { ...laid, ...options } })
         held = { key: subject.key, view: view.id, root, hosted }
         el.body.append(beside)
         el.open = true
