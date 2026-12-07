@@ -821,5 +821,20 @@ floors.addEventListener('pointerdown', (e) => {
     // A popover (a tooltip among them) or a dialog opening or closing anywhere on the page.
     document.addEventListener('toggle', scheduleCover, true)
     new MutationObserver(scheduleCover).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open', 'hidden'] })
+
+    // A picture is a stand-in, swapped in and out as a tooltip comes and goes: better none at all. What has a tip over
+    // a web page is above it (its toolbar, the worker's tabs, the header), and a tip stands below its element, across
+    // the page. While the main pane shows a web page its tips stand above instead (`data-tip-side`, from 2.51), off
+    // the page, or below when only below has room; a tip that still lands on the page is covered as above.
+    const main = document.getElementById('main')
+    let steering = 0
+    const steer = () => {
+      steering = 0
+      const on = !!main?.querySelector('[data-browser-tab]')
+      if (!main || (main.dataset.tipSide === 'top') === on) return
+      if (on) main.dataset.tipSide = 'top'
+      else delete main.dataset.tipSide
+    }
+    if (main) new MutationObserver(() => (steering ||= requestAnimationFrame(steer))).observe(main, { childList: true, subtree: true })
   }
 }
