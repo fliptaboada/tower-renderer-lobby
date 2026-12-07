@@ -1,5 +1,5 @@
-import { can, findCard, parentOf, shownSubject, webSubject } from '/lib/board.js'
-import { browserBridge, claimTab } from '/lib/browser-tab.js'
+import * as boardLib from '/lib/board.js'
+import { can, findCard, parentOf, shownSubject } from '/lib/board.js'
 import { shownFrom } from '/lib/brief.js'
 import { subjectAreaHtml, subjectButtonHtml } from '/lib/elements.js'
 import { heldActions, shownKey, shownTitle } from '/lib/cards.js'
@@ -11,6 +11,13 @@ import { mountTermView } from '/lib/terminal.js'
 import { ICON, keyedTip, morphPanel, viewHost } from '/lib/view.js'
 import { ago, esc } from '/lib/words.js'
 import { actionsHtml, badgesHtml, iconActionsHtml } from './added.js'
+
+// Lobby's port of the tower's ac6cd876, made to run on an older tower too: `/lib/browser-tab.js` and `webSubject`
+// come with API 2.77. Without them a link clicked in a worker's terminal opens a browser tab, as before.
+/** @type {typeof import('/lib/browser-tab.js') | null} */
+const browserTab = await import('/lib/browser-tab.js').catch(() => null)
+/** @type {typeof import('/lib/board.js').webSubject | undefined} */
+const webSubject = /** @type {any} */ (boardLib).webSubject
 
 /**
  * @import { Board, Card, CardShown, Subject } from '/lib/board.js'
@@ -127,8 +134,8 @@ export function regions(deps) {
     return { ...handle, close: () => (terminals.delete(handle), handle.close()) }
   }
 
-  /** Tower.app's browser, when the page runs in it. */
-  const native = browserBridge()
+  /** Tower.app's browser, when the page runs in it on a tower that has worker web pages (API 2.77). */
+  const native = browserTab && webSubject ? browserTab.browserBridge() : undefined
 
   /**
    * A web link clicked in worker `id`'s terminal, in Tower.app: the app's tab held for the page, then the page shown
@@ -137,9 +144,9 @@ export function regions(deps) {
    */
   const openWeb = async (id, url) => {
     const card = findCard(board(), id)
-    if (!card || !native) return
+    if (!card || !native || !browserTab || !webSubject) return
     const subject = webSubject({ card: id, project: card.project, url })
-    await claimTab(native, subject.key, url)
+    await browserTab.claimTab(native, subject.key, url)
     commandKit.display(subject)
   }
 

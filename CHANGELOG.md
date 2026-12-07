@@ -6,11 +6,13 @@ fixes or polishes what is there.
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-07
+
 ### Changed
 - In Tower.app, a web link clicked in a worker's terminal opens in that worker's Web tab, as on the tower's own page,
-  instead of as a loose tab in the dock. Outside Tower.app, and in shells and jobs, a link opens a browser tab as
-  before. Lobby now needs a tower at API 2.77 or newer within 2.x: the page's `page/regions.js` carries this wiring
-  from the tower's commit ac6cd876 (fliptaboada/the-tower), ahead of `UPSTREAM`'s page.
+  instead of as a loose tab in the dock. This needs a tower with worker web pages (API 2.77). On an older tower,
+  outside Tower.app, and in shells and jobs, a link opens a browser tab as before, and Lobby still runs on any tower
+  at API 2.76 or newer within 2.x.
 
 ## [0.5.0] - 2026-12-03
 
@@ -171,7 +173,8 @@ fixes or polishes what is there.
 - Lobby's version at the foot of the sidebar, which copies a line for a bug report.
 - The MIT license.
 
-[Unreleased]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.3.7...v0.4.0
 [0.3.7]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.3.6...v0.3.7
