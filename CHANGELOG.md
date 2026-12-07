@@ -6,6 +6,12 @@ fixes or polishes what is there.
 
 ## [Unreleased]
 
+### Changed
+- In Tower.app, a web link clicked in a worker's terminal opens in that worker's Web tab, as on the tower's own page,
+  instead of as a loose tab in the dock. Outside Tower.app, and in shells and jobs, a link opens a browser tab as
+  before. Lobby now needs a tower at API 2.77 or newer within 2.x: the page's `page/regions.js` carries this wiring
+  from the tower's commit ac6cd876 (fliptaboada/the-tower), ahead of `UPSTREAM`'s page.
+
 ## [0.5.0] - 2026-12-03
 
 ### Changed

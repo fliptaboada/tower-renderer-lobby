@@ -1,6 +1,9 @@
 # The tower's page in page/: RegiByte/the-tower's renderers/page at this commit, unchanged, the one Lobby was last
 # checked with. sync.sh builds Lobby from it on a tower whose API has the same major and this minor or newer; the
 # nightly check moves it forward in a pull request once a newer upstream passes.
+# One exception: regions.js carries the wiring of fliptaboada/the-tower's commit ac6cd876 (a web link clicked in a
+# worker's terminal opens in its Web tab), which needs API 2.77, so extension.json requires 2.77. A newer upstream
+# that has it replaces the port.
 commit=1610c8e09c0315f0638de2d734b2d10f46467701
 tag=v2.35.0
 api=2.76
