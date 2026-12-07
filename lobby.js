@@ -776,3 +776,45 @@ floors.addEventListener('pointerdown', (e) => {
   addEventListener('pointercancel', endGhost, true)
   addEventListener('keydown', escGhost, true)
 }, true)
+
+// Tower.app lays a web page's view on top of the page, which can draw nothing over it: a tooltip, a menu or a dialog
+// open across a worker's Web tab would sit behind the page. While one is, the tab's box shows a picture of the page
+// and the view hides, as the tower's own page does from its browser.js (v2.36 on); Lobby's page predates that, so it
+// is done here, and left to the page when it has it (its #web-tabs strip).
+{
+  const native = /** @type {{ postMessage: (msg: unknown) => Promise<unknown> } | undefined} */ (/** @type {any} */ (globalThis).webkit?.messageHandlers?.towerBrowser)
+  if (native && !document.getElementById('web-tabs')) {
+    /** The tabs showing their picture, by id. @type {Set<string>} */
+    const covered = new Set()
+    /** @param {DOMRect} a @param {DOMRect} b */
+    const overlaps = (a, b) => a.width > 0 && a.height > 0 && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
+    const coverCheck = async () => {
+      const overlays = [...document.querySelectorAll(':popover-open, dialog[open]')].map((o) => o.getBoundingClientRect())
+      /** @type {Map<string, HTMLElement>} */
+      const boxes = new Map([...document.querySelectorAll('[data-browser-tab]')].map((b) => [/** @type {HTMLElement} */ (b).dataset.browserTab ?? '', /** @type {HTMLElement} */ (b)]))
+      const under = [...boxes].filter(([, box]) => overlays.some((o) => overlaps(o, box.getBoundingClientRect()))).map(([id]) => id)
+      const uncover = [...covered].filter((id) => !under.includes(id))
+      if (uncover.length) {
+        uncover.forEach((id) => covered.delete(id))
+        await native.postMessage({ t: 'uncover', ids: uncover })
+        requestAnimationFrame(() => uncover.forEach((id) => boxes.get(id)?.style.removeProperty('background')))
+      }
+      const cover = under.filter((id) => !covered.has(id))
+      if (!cover.length) return
+      cover.forEach((id) => covered.add(id))
+      const pictures = /** @type {Record<string, string>} */ (await native.postMessage({ t: 'pictures', ids: cover }))
+      const still = cover.filter((id) => covered.has(id) && pictures[id])
+      still.forEach((id) => boxes.get(id)?.style.setProperty('background', `center / 100% 100% no-repeat url("${pictures[id]}")`))
+      // Hidden a frame after its picture is drawn, unless what was open over it has closed meanwhile.
+      requestAnimationFrame(() => native.postMessage({ t: 'cover', ids: still.filter((id) => covered.has(id)) }))
+    }
+    let checking = 0
+    const scheduleCover = () => {
+      cancelAnimationFrame(checking)
+      checking = requestAnimationFrame(() => void coverCheck())
+    }
+    // A popover (a tooltip among them) or a dialog opening or closing anywhere on the page.
+    document.addEventListener('toggle', scheduleCover, true)
+    new MutationObserver(scheduleCover).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open', 'hidden'] })
+  }
+}
