@@ -828,11 +828,12 @@ floors.addEventListener('pointerdown', (e) => {
     // the page. While the main pane shows a web page its tips stand above instead (`data-tip-side`, from 2.51), off
     // the page, or below when only below has room; a tip that still lands on the page is covered as above. Only a page
     // in view counts (a worker's page tab stays mounted, visibility: hidden, under its other tabs), read as the pointer
-    // or the focus arrives, before a tip shows, as the tower's own page does.
+    // or the focus arrives, before a tip shows. A tower whose tips stand clear of a page by themselves (its box marked
+    // `data-tip-avoid`, fliptaboada/the-tower 8d457f49) needs none of this, and gets none.
     const main = document.getElementById('main')
     const steer = () => {
       if (!main) return
-      const on = [...main.querySelectorAll('[data-browser-tab]')].some((box) => box.checkVisibility({ visibilityProperty: true }))
+      const on = [...main.querySelectorAll('[data-browser-tab]:not([data-tip-avoid])')].some((box) => box.checkVisibility({ visibilityProperty: true }))
       if ((main.dataset.tipSide === 'top') === on) return
       if (on) main.dataset.tipSide = 'top'
       else delete main.dataset.tipSide
