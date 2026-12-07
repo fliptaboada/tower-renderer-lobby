@@ -37,6 +37,9 @@ mkdir -p "$here/out.new/$modules"
 cp -R "$page/." "$here/out.new/$modules/"
 mv "$here/out.new/$modules/index.html" "$here/out.new/"
 [ -f "$here/out.new/$modules/renderer.json" ] && mv "$here/out.new/$modules/renderer.json" "$here/out.new/"
+# renderer.json names its theme sample (the module a theme's preview imports, from 2.47 in the settings dialog) by its
+# path from the renderer's root, which is now inside the modules' folder.
+[ -f "$here/out.new/renderer.json" ] && perl -pi -e "s#(\"themeSample\": *\")#\${1}$modules/#" "$here/out.new/renderer.json"
 cp "$here/lobby.js" "$here/out.new/"
 # lobby.css puts each rule in the cascade layer of what it restyles (the elements in tower.design, the page's parts in
 # tower.page, a view's insides in tower.views), as a tower from 2.17 orders its page's CSS. An older page puts its CSS
