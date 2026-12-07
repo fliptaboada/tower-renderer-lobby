@@ -83,7 +83,8 @@ Lobby is two files over a copy of the stock page, and touches nothing in the tow
   whose CSS sits in no layer, `sync.sh` copies it without the layers' lines.
 - `lobby.js` regroups the sidebar's frame before the page first draws, and adds the inbox, the floor menus and the
   header line. It reads the board and the tower's library, and keeps one thing: the viewer's choice for the inbox.
-- `page/` is upstream's `renderers/page` at the commit in `UPSTREAM`, unchanged, under its MIT license.
+- `page/` is upstream's `renderers/page` at the commit in `UPSTREAM`, under its MIT license, unchanged but for the
+  one port `UPSTREAM` names.
 - `sync.sh` puts the page's modules in a folder named after their contents (`out/p-<hash>/`), so after a new page
   Tower.app loads it instead of the copy it kept, and makes the only edits to the copy, in `index.html`: a
   line that links `lobby.css`, one that loads `lobby.js`, and `page.js` pointed into that folder.
