@@ -6,6 +6,13 @@ fixes or polishes what is there.
 
 ## [Unreleased]
 
+## [0.6.3] - 2026-12-07
+
+### Fixed
+- In Tower.app, while a worker's Web tab is open, tooltips in the main pane stand above their buttons, off the page,
+  so the page no longer flickers as a tooltip shows. Only a menu or dialog open over the page still swaps it for its
+  picture.
+
 ## [0.6.2] - 2026-12-07
 
 ### Fixed
@@ -185,7 +192,8 @@ fixes or polishes what is there.
 - Lobby's version at the foot of the sidebar, which copies a line for a bug report.
 - The MIT license.
 
-[Unreleased]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.6.2...HEAD
+[Unreleased]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.6.3...HEAD
+[0.6.3]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.6.2...v0.6.3
 [0.6.2]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.5.0...v0.6.0
