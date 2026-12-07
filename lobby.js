@@ -797,14 +797,19 @@ floors.addEventListener('pointerdown', (e) => {
       if (uncover.length) {
         uncover.forEach((id) => covered.delete(id))
         await native.postMessage({ t: 'uncover', ids: uncover })
-        requestAnimationFrame(() => uncover.forEach((id) => boxes.get(id)?.style.removeProperty('background')))
+        requestAnimationFrame(() => uncover.forEach((id) => (boxes.get(id)?.style.removeProperty('background'), boxes.get(id)?.style.removeProperty('border-color'))))
       }
       const cover = under.filter((id) => !covered.has(id))
       if (!cover.length) return
       cover.forEach((id) => covered.add(id))
       const pictures = /** @type {Record<string, string>} */ (await native.postMessage({ t: 'pictures', ids: cover }))
       const still = cover.filter((id) => covered.has(id) && pictures[id])
-      still.forEach((id) => boxes.get(id)?.style.setProperty('background', `center / 100% 100% no-repeat url("${pictures[id]}")`))
+      // The app lays the view over the box's border too: the picture fills the same rect, its border box, and the
+      // border goes clear, or the page would shrink by the border's width and show it while a tooltip is open.
+      still.forEach((id) => {
+        boxes.get(id)?.style.setProperty('background', `center / 100% 100% no-repeat border-box url("${pictures[id]}")`)
+        boxes.get(id)?.style.setProperty('border-color', 'transparent')
+      })
       // Hidden a frame after its picture is drawn, unless what was open over it has closed meanwhile.
       requestAnimationFrame(() => native.postMessage({ t: 'cover', ids: still.filter((id) => covered.has(id)) }))
     }

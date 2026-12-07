@@ -6,6 +6,12 @@ fixes or polishes what is there.
 
 ## [Unreleased]
 
+## [0.6.2] - 2026-12-07
+
+### Fixed
+- In Tower.app, a tooltip over a worker's Web tab no longer makes the page jump: its picture fills the same place as
+  the page, without a border showing around it.
+
 ## [0.6.1] - 2026-12-07
 
 ### Fixed
@@ -179,7 +185,8 @@ fixes or polishes what is there.
 - Lobby's version at the foot of the sidebar, which copies a line for a bug report.
 - The MIT license.
 
-[Unreleased]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.6.1...HEAD
+[Unreleased]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.6.2...HEAD
+[0.6.2]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.4.0...v0.5.0
