@@ -6,6 +6,12 @@ fixes or polishes what is there.
 
 ## [Unreleased]
 
+## [0.6.3] - 2026-12-08
+
+### Fixed
+- A crew's tree is one clean line again: each hire hangs from a single trunk by one rounded elbow, instead of a
+  bracket the height of its card beside each one.
+
 ## [0.6.2] - 2026-12-07
 
 ### Fixed
@@ -185,7 +191,8 @@ fixes or polishes what is there.
 - Lobby's version at the foot of the sidebar, which copies a line for a bug report.
 - The MIT license.
 
-[Unreleased]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.6.2...HEAD
+[Unreleased]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.6.3...HEAD
+[0.6.3]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.6.2...v0.6.3
 [0.6.2]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.5.0...v0.6.0
