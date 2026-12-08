@@ -6,6 +6,15 @@ fixes or polishes what is there.
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-08
+
+### Changed
+- Lobby now runs the tower's v2.38.1 page, so it needs a tower at API 2.79 or newer within 2.x (v2.38.0 and later).
+  On an older tower the tower refuses it and `tower extensions` says why; Lobby 0.6.2 still runs there.
+- New from the tower's v2.36 to v2.38 pages: a worker's tabs leave out the new Shown list, since each document it
+  showed is already a tab of its own, and a draft's Start session opens the New worker form through the drafts
+  extension, which says why when the draft can't be opened.
+
 ## [0.6.2] - 2026-12-07
 
 ### Fixed
