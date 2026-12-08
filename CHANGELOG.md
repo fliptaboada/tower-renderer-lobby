@@ -6,6 +6,18 @@ fixes or polishes what is there.
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-08
+
+### Changed
+- In Tower.app, each web page opened from a worker's terminal is a tab of its own in the worker's tabs, after its
+  shown files, named after the page, with × closing it, in place of one Web tab listing them. This needs the tower
+  with per-page tabs; on a tower that still has the Web tab, Lobby keeps it.
+
+### Fixed
+- In Tower.app, while a web page is in view in the main pane, tooltips there stand above their buttons, off the page,
+  so the page no longer flickers as a tooltip shows. A menu or dialog open over the page still shows it as a picture,
+  and a page kept under another tab is left alone.
+
 ## [0.6.3] - 2026-12-08
 
 ### Fixed
@@ -191,7 +203,8 @@ fixes or polishes what is there.
 - Lobby's version at the foot of the sidebar, which copies a line for a bug report.
 - The MIT license.
 
-[Unreleased]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.6.3...HEAD
+[Unreleased]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.6.3...v0.7.0
 [0.6.3]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.6.2...v0.6.3
 [0.6.2]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.6.0...v0.6.1
