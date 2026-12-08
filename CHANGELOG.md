@@ -6,6 +6,12 @@ fixes or polishes what is there.
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-08
+
+### Fixed
+- A crew's drag grip shows on its lead's card again, in the lamp's place while the card is pointed at, rather than
+  hanging off the card's top-left corner.
+
 ## [0.8.0] - 2026-12-08
 
 ### Changed
@@ -212,7 +218,8 @@ fixes or polishes what is there.
 - Lobby's version at the foot of the sidebar, which copies a line for a bug report.
 - The MIT license.
 
-[Unreleased]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.8.1...HEAD
+[0.8.1]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.6.3...v0.7.0
 [0.6.3]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.6.2...v0.6.3
