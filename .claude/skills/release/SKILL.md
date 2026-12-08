@@ -26,6 +26,11 @@ own tower, while it is older than `UPSTREAM`'s API), check on a sandbox instead:
 own config, fill it with `demo/populate.sh`, run `./sync.sh` in your worktree and pass `TOWER_URL=<sandbox url>`.
 Bring it down after.
 
+A page left open on the user's tower holds terminal views on real workers and shrinks their terminals, so prefer a
+sandbox for anything beyond a quick look. `check.mjs` ends its Chrome however the run ends; a script of your own that
+starts one saves its PID and kills it when it finishes, failed runs included, and `ps -ax | grep 'headless=new'`
+lists nothing of yours after.
+
 It prints the page's console errors and saves `sidebar-<width>.png` per width into `<out dir>` (use the scratchpad).
 Read the screenshots. A fresh headless profile starts with empty `tower.store`, so the viewer's choices are the
 defaults; set one with `window.tower.store.set(...)` in the script when a case needs it.

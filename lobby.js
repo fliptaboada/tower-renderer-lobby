@@ -792,7 +792,8 @@ floors.addEventListener('pointerdown', (e) => {
       const overlays = [...document.querySelectorAll(':popover-open, dialog[open]')].map((o) => o.getBoundingClientRect())
       /** @type {Map<string, HTMLElement>} */
       const boxes = new Map([...document.querySelectorAll('[data-browser-tab]')].map((b) => [/** @type {HTMLElement} */ (b).dataset.browserTab ?? '', /** @type {HTMLElement} */ (b)]))
-      const under = [...boxes].filter(([, box]) => overlays.some((o) => overlaps(o, box.getBoundingClientRect()))).map(([id]) => id)
+      // A page kept mounted under another tab (visibility: hidden) is no view of the app's on screen: nothing to cover.
+      const under = [...boxes].filter(([, box]) => box.checkVisibility({ visibilityProperty: true }) && overlays.some((o) => overlaps(o, box.getBoundingClientRect()))).map(([id]) => id)
       const uncover = [...covered].filter((id) => !under.includes(id))
       if (uncover.length) {
         uncover.forEach((id) => covered.delete(id))
@@ -821,5 +822,23 @@ floors.addEventListener('pointerdown', (e) => {
     // A popover (a tooltip among them) or a dialog opening or closing anywhere on the page.
     document.addEventListener('toggle', scheduleCover, true)
     new MutationObserver(scheduleCover).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open', 'hidden'] })
+
+    // A picture is a stand-in, swapped in and out as a tooltip comes and goes: better none at all. What has a tip over
+    // a web page is above it (its toolbar, the worker's tabs, the header), and a tip stands below its element, across
+    // the page. While the main pane shows a web page its tips stand above instead (`data-tip-side`, from 2.51), off
+    // the page, or below when only below has room; a tip that still lands on the page is covered as above. Only a page
+    // in view counts (a worker's page tab stays mounted, visibility: hidden, under its other tabs), read as the pointer
+    // or the focus arrives, before a tip shows. A tower whose tips stand clear of a page by themselves (its box marked
+    // `data-tip-avoid`, fliptaboada/the-tower 8d457f49) needs none of this, and gets none.
+    const main = document.getElementById('main')
+    const steer = () => {
+      if (!main) return
+      const on = [...main.querySelectorAll('[data-browser-tab]:not([data-tip-avoid])')].some((box) => box.checkVisibility({ visibilityProperty: true }))
+      if ((main.dataset.tipSide === 'top') === on) return
+      if (on) main.dataset.tipSide = 'top'
+      else delete main.dataset.tipSide
+    }
+    document.addEventListener('pointerover', steer, true)
+    document.addEventListener('focusin', steer, true)
   }
 }

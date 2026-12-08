@@ -27,6 +27,13 @@ const port = 9300 + Math.floor(Math.random() * 600)
 const chrome = spawn(chromePath, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, '--no-first-run', '--mute-audio', 'about:blank'], { stdio: 'ignore' })
 const sleep = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms))
 const done = (/** @type {number} */ code) => (chrome.kill(), setTimeout(() => (rmSync(profile, { recursive: true, force: true }), process.exit(code)), 300))
+// A Chrome left behind keeps Lobby open on the tower, and its terminal views shrink the workers' terminals for the
+// user: end it however this run ends, a throw, a signal or a hang included.
+process.on('exit', () => chrome.kill())
+for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(sig, () => process.exit(130))
+process.on('uncaughtException', (err) => (console.error(err), process.exit(1)))
+process.on('unhandledRejection', (err) => (console.error(err), process.exit(1)))
+setTimeout(() => (console.error('check.mjs: gave up after 3 minutes'), process.exit(1)), 180_000).unref()
 
 let tabs
 for (let i = 0; i < 50 && !tabs; i++) tabs = await fetch(`http://127.0.0.1:${port}/json`).then((r) => r.json(), () => sleep(200))
