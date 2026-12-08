@@ -6,6 +6,15 @@ fixes or polishes what is there.
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-08
+
+### Changed
+- Lobby now runs the tower's v2.38.1 page, so it needs a tower at API 2.79 or newer within 2.x (v2.38.0 and later).
+  On an older tower the tower refuses it and `tower extensions` says why; Lobby 0.7.0 still runs there.
+- New from the tower's v2.36 to v2.38 pages: a worker's tabs leave out the new Shown list, since each document it
+  showed is already a tab of its own, and a draft's Start session opens the New worker form through the drafts
+  extension, which says why when the draft can't be opened.
+
 ## [0.7.0] - 2026-12-08
 
 ### Changed
@@ -203,7 +212,8 @@ fixes or polishes what is there.
 - Lobby's version at the foot of the sidebar, which copies a line for a bug report.
 - The MIT license.
 
-[Unreleased]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.6.3...v0.7.0
 [0.6.3]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.6.2...v0.6.3
 [0.6.2]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.6.1...v0.6.2
