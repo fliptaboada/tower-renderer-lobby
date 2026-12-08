@@ -325,7 +325,6 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
 /* A hire on another floor is a chip with a 4px stripe in that floor's colour for its left border; its elbow turns at the
    chip's middle. */
 .floors .crew > .away { --tree-edge: 4px; --tree-y: 12px; }
-.crew-grip { left: 2px; top: 3px; }
 /* A subagent that ended: the page fades it over --fade (8s) and collapses its row through the last quarter, linearly,
    so the card crawled shut over two seconds. Here it dims and stays put, then folds away in the last 400ms, eased. The
    length is the page's: it drops the row at --fade, and a redraw resumes the animation by a negative delay. */
