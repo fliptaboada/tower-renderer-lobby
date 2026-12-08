@@ -6,7 +6,7 @@ fixes or polishes what is there.
 
 ## [Unreleased]
 
-## [0.7.0] - 2026-12-07
+## [0.7.0] - 2026-12-08
 
 ### Changed
 - In Tower.app, each web page opened from a worker's terminal is a tab of its own in the worker's tabs, after its
@@ -17,6 +17,12 @@ fixes or polishes what is there.
 - In Tower.app, while a web page is in view in the main pane, tooltips there stand above their buttons, off the page,
   so the page no longer flickers as a tooltip shows. A menu or dialog open over the page still shows it as a picture,
   and a page kept under another tab is left alone.
+
+## [0.6.3] - 2026-12-08
+
+### Fixed
+- A crew's tree is one clean line again: each hire hangs from a single trunk by one rounded elbow, instead of a
+  bracket the height of its card beside each one.
 
 ## [0.6.2] - 2026-12-07
 
@@ -198,7 +204,8 @@ fixes or polishes what is there.
 - The MIT license.
 
 [Unreleased]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.7.0...HEAD
-[0.7.0]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.6.2...v0.7.0
+[0.7.0]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.6.3...v0.7.0
+[0.6.3]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.6.2...v0.6.3
 [0.6.2]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.5.0...v0.6.0

@@ -101,6 +101,11 @@ curl -sN -m 3 http://127.0.0.1:<port>/board | head -c 40   # its "v": below exte
 git pull --ff-only
 ./sync.sh
 grep -o 'lobby-version"[^>]*' out/index.html  # the new version and the merge's commit
+tower extensions restart lobby              # the tower reads extension.json once, at its start or a restart: without
+tower extensions | grep lobby               # this the dock's Extensions list keeps the version it read (`Lobby 0.5`
+                                            # after a 0.6 release); it should now say `Lobby <major.minor>`
 ```
 
-Tell them to reload the page, and what the sidebar's foot should now say (`Lobby <version>`).
+`extension.json`'s `version` is major.minor only (the tower refuses `0.6.2`), so the Extensions list shows `Lobby 0.6`
+for every 0.6 patch; the full version is on the sidebar's foot. Tell them to reload the page, and what the sidebar's
+foot should now say (`Lobby <version>`).

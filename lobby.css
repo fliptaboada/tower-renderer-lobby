@@ -314,28 +314,17 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
 .sess > :not(.top, .act) { margin-left: calc(8px + var(--sp-s)); }
 .sess .line { margin-top: 1px; font-size: var(--fs-xs); color: var(--faint); }
 .sess .branch { margin-top: 1px; }
-/* A crew as a tree: from under its lead's lamp a trunk runs down, and a rounded elbow turns into each hire's card at
-   its name; the trunk stops at the last hire, so where a crew ends shows. A hire gone home hangs by a dashed elbow.
-   A nested crew draws its own trunk, its lead's trunk running on past it to the hires below. --tx is the trunk's place
-   left of a crew's content, --tg the crew's gap, --ty the height of a card's name row. A card is measured inside its 1px
-   border, a nested crew has none: its lines sit a pixel further in, so they meet the cards'. */
-.floors .crew { --tx: 11px; --tg: 4px; --ty: 16px; --tree: color-mix(in oklab, var(--line-strong) 75%, transparent);
-  gap: var(--tg); margin-left: 10px; padding-left: 16px; border-left: 0; }
-.floors .crew .crew { margin-left: 10px; padding-left: 16px; }
-.floors .crew > * { position: relative; }
-.floors .crew > :not(:last-child)::after { content: ''; position: absolute; left: calc(-1 * var(--tx)); top: var(--ty); bottom: calc(-1 * var(--tg)); border-left: 1px solid var(--tree); pointer-events: none; }
-.floors .crew > .crew:not(:last-child)::after { left: calc(-1 * var(--tx) - 9px); top: calc(-1 * var(--tg)); }
-.floors .crew > :is(.sess, .gone-home, .away)::before { content: ''; position: absolute; left: calc(-1 * var(--tx)); top: calc(-1 * var(--tg)); width: calc(var(--tx) - 2px);
-  height: calc(var(--ty) + var(--tg)); border: solid var(--tree); border-width: 0 0 1px 1px; border-bottom-left-radius: 7px; pointer-events: none; }
-.floors .crew > .gone-home::before { --ty: 12px; }
-/* A hire on another floor is a chip with a 4px stripe in that floor's colour for its left border, 3px wider than a
-   card's: its lines step back by those 3px to stay on the trunk, and its elbow turns at the chip's middle. */
-.floors .crew > .away::before, .floors .crew > .away:not(:last-child)::after { margin-left: -3px; }
-.floors .crew > .away::before { --ty: 11px; }
-.floors .crew > .sess.gone::before { border-style: dashed; }
-.floors .crew > .crew::before { content: ''; position: absolute; left: calc(-1 * var(--tx) - 9px); top: calc(-1 * var(--tg)); height: calc(var(--tg) + 1px);
-  border-left: 1px solid var(--tree); pointer-events: none; }
-.floors .crew > .crew:last-child::before { display: none; }
+/* A crew as a tree, drawn by the tower's own .tree (design.css) at Lobby's measures: from under its lead's lamp a trunk
+   runs down 15px in, and a rounded elbow 11px wide turns into each hire's card at its name; the trunk stops at the last
+   hire, so where a crew ends shows. A hire gone home hangs by a dashed elbow. The tree draws with each item's ::before
+   alone: a card's ::after is its glow, the size of the card and rounded like it, so a line drawn there took the card's
+   corners. --tree-y is where an elbow turns, from the top of the item's border box; --tree-edge is its left border. */
+.floors .crew { --tree-gap: 4px; --tree-indent: 15px; --tree-x: 11px; border-left: 0; }
+.floors .crew > .sess { --tree-edge: 1px; --tree-rim: 1px; --tree-y: 17px; }
+.floors .crew > .gone-home { --tree-y: 13px; }
+/* A hire on another floor is a chip with a 4px stripe in that floor's colour for its left border; its elbow turns at the
+   chip's middle. */
+.floors .crew > .away { --tree-edge: 4px; --tree-y: 12px; }
 .crew-grip { left: 2px; top: 3px; }
 /* A subagent that ended: the page fades it over --fade (8s) and collapses its row through the last quarter, linearly,
    so the card crawled shut over two seconds. Here it dims and stays put, then folds away in the last 400ms, eased. The
