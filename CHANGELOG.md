@@ -6,6 +6,15 @@ fixes or polishes what is there.
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-12
+
+### Changed
+- Lobby now runs the tower's v2.44.0 page, so it needs a tower at API 2.81 or newer within 2.x (v2.44.0 and later).
+  On an older tower the tower refuses it and `tower extensions` says why; Lobby 0.8.1 still runs there.
+- New from the tower's v2.39 to v2.44 pages: going back to a worker by its row (in the sidebar or the inbox) opens
+  the tab you left it on, instead of its default one. Going to the next worker waiting on you (⌥J or N) or clicking
+  a notification opens that worker's terminal while it is running, where you answer it, whatever tab it was on.
+
 ## [0.8.1] - 2026-12-08
 
 ### Fixed
