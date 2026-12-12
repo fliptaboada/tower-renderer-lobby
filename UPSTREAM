@@ -5,6 +5,6 @@
 # terminal opens as the worker's web page) and 69b9ea6c (each page a tab of its own), loading what they need
 # (`/lib/browser-tab.js`, `webSubject`) only when the tower has it: upstream's tower doesn't yet, so there a link opens
 # a browser tab as before. A newer upstream that has them replaces the port.
-commit=8af3b75985a2fa318d474de00a357c1d9e8c7875
-tag=v2.38.1-9-g8af3b759
-api=2.79
+commit=615bbb102f007faf6cb11ee2e844377e880eb490
+tag=v2.44.0-2-g615bbb10
+api=2.81
