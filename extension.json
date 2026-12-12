@@ -1,8 +1,8 @@
 {
   "id": "lobby",
-  "version": "0.8",
+  "version": "0.9",
   "title": "Lobby",
   "description": "A restyled copy of the tower's page: the inbox, the floor menus and a regrouped sidebar, over the tower's own modules.",
-  "requires": { "tower": "2.79" },
+  "requires": { "tower": "2.81" },
   "renderers": { "lobby": { "root": "out" } }
 }
