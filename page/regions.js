@@ -3,11 +3,11 @@ import { can, findCard, parentOf, shownSubject } from '/lib/board.js'
 import { shownFrom } from '/lib/brief.js'
 import { subjectAreaHtml, subjectButtonHtml } from '/lib/elements.js'
 import { heldActions, shownKey, shownTitle } from '/lib/cards.js'
-import { addedActions, drawnActions, offeredIn, ordered, overflowOf, paneShows, pickView, placedEntries, sectionViews, shownOf } from '/lib/layout.js'
+import { addedActions, dialogLabel, drawnActions, heldIn, offeredIn, ordered, overflowOf, paneShows, pickView, placedEntries, sectionViews, shownOf } from '/lib/layout.js'
 import { panesOf } from '/lib/keys.js'
 import { domId } from '/lib/morph.js'
 import { menuPins, subjectMenu } from '/lib/palette.js'
-import { mountTermView } from '/lib/terminal.js'
+import { mountTermView, sessionIo, SHELL_SCROLLBACK, shellIo } from '/lib/terminal.js'
 import { ICON, keyedTip, morphPanel, viewHost } from '/lib/view.js'
 import { ago, esc } from '/lib/words.js'
 import { actionsHtml, badgesHtml, iconActionsHtml } from './added.js'
@@ -23,11 +23,11 @@ const webAt = /** @type {any} */ (boardLib).webAt
 
 /**
  * @import { Board, Card, CardShown, Subject } from '/lib/board.js'
- * @import { TerminalMsg, Tower } from '/lib/client.js'
+ * @import { Tower } from '/lib/client.js'
  * @import { Action, Added } from '/lib/extension.js'
  * @import { KitMember, Layout, Overflow, Region } from '/lib/layout.js'
- * @import { JobStream, ShellStream, TermFont, TermViewHandle } from '/lib/terminal.js'
- * @import { Bus, CommandKit, Hosted, Location, Pane, RegionHandle, Tab, TabWords, View } from '/lib/view.js'
+ * @import { JobStream, TermFont, TermViewHandle } from '/lib/terminal.js'
+ * @import { Bus, CommandKit, Hosted, Location, Pane, RegionHandle, TabWords, View } from '/lib/view.js'
  * @import { MenuPin } from '/lib/palette.js'
  * @import { WebTab } from '/lib/browser-tab.js'
  * @import { MenuItem, TowerMenu } from './kit.js'
@@ -64,9 +64,6 @@ let tabMenus = 0
  *   runLine: (subject: string, line: string) => void,
  * }} RegionsDeps
  */
-
-/** The lines a shell's terminal keeps, as the dock's does. */
-const SHELL_SCROLLBACK = 2000
 
 /** How many workers the main pane keeps drawn once left, the least recently left closed first. */
 const CARDS_KEPT = 4
@@ -165,22 +162,13 @@ export function regions(deps) {
     const shell = stream === 'shell'
     host.classList.toggle('claude-term', !shell)
     const handle = mountTermView(host, { Terminal, FitAddon: FitAddon.FitAddon, WebLinksAddon: WebLinksAddon.WebLinksAddon, UnicodeGraphemesAddon: UnicodeGraphemesAddon.UnicodeGraphemesAddon }, {
-      watch: (on) => tower.watch(path, (msg) => on(/** @type {TerminalMsg | ShellStream} */ (msg))),
-      resize: (size) => (shell ? tower.call('shell/resize', { id, ...size }) : tower.call('resize', { id, ...size })),
-      send: (data) => (shell ? tower.shellKeys(id, data) : tower.keys(id, data)),
-      wheelReports: !shell,
-      scrollback: shell ? SHELL_SCROLLBACK : 0,
+      ...(shell ? shellIo(tower, id, () => /** @type {string} */ (board().shells.find((sh) => sh.id === id)?.cwd)) : sessionIo(tower, id, () => /** @type {string} */ (findCard(board(), id)?.cwd))),
       font: termFont,
       keymap: () => board().keys,
       run,
       mode: () => {},
       end: () => {},
       error: (err) => commandKit.toast(err.message),
-      upload: (name, data) => tower.call('upload', { name, data }).then((r) => r.path),
-      files: {
-        cwd: () => /** @type {string} */ (shell ? board().shells.find((sh) => sh.id === id)?.cwd : findCard(board(), id)?.cwd),
-        edit: (path, line) => tower.call('edit', { path, line }),
-      },
       // A tower before fliptaboada/the-tower#46 passes no click: there every link opens the web page.
       ...(!shell && native && { link: (/** @type {string} */ url, /** @type {MouseEvent | undefined} */ click) => void (click?.metaKey ? openOutside(url) : openWeb(id, url)).catch((err) => commandKit.toast(err.message)) }),
     })
@@ -227,12 +215,10 @@ export function regions(deps) {
    * @returns {RegionHandle & { tabs: () => { views: string[], open: string | undefined, at: { view: string, subject: string } | undefined }, toPane: (id: string) => boolean, focusTerminal: () => void }}
    */
   function tabs(host, region, subject, options, scope) {
-    const hostView = /** @type {HTMLElement | null} */ (host.closest('[data-view]'))?.dataset.view
     /** The mount the strip is drawn in: its tabs' and panels' ids start with it, so a worker drawn twice repeats none. */
     const mountScope = /** @type {HTMLElement} */ (host.closest('[data-scope]')).dataset.scope
-    const slot = (/** @type {string} */ name) => /** @type {HTMLElement} */ ([...host.querySelectorAll(`[data-holds~="${name}"]`)].find((el) => el.closest('[data-view]') === host.closest('[data-view]')) ?? host)
-    const strip = slot('tabs')
-    const panels = slot('views')
+    const strip = heldIn(host, 'tabs') ?? host
+    const panels = heldIn(host, 'views') ?? host
     for (const el of new Set([strip, panels])) (el.dataset.region = region.id), (el.dataset.subject = subject.key)
     let card = /** @type {Card} */ (subject.value)
     /** The tab picked here, where no location names one. @type {Pane | undefined} */
@@ -252,22 +238,14 @@ export function regions(deps) {
     /** A tab's view's options: the layout's, under those the region was asked with. @param {View} v */
     const optionsOf = (v) => ({ ...layout()[region.id]?.options?.[v.id], ...options[v.id] })
 
-    /** The tab a view's `tab` export gives on `at`, once its module is here; `undefined` for none. @param {View} v @param {Subject} at @returns {TabWords | undefined | 'waiting'} */
-    const exported = (v, at) => {
-      if (!v.tab) return {}
-      const module = hosting.loaded(v)
-      if (!module) return (void hosting.moduleOf(v), 'waiting')
-      return /** @type {Tab} */ (module[v.tab])(board(), at)
-    }
-
     /** Whether a view offered here still waits for its module to say whether it has a tab: no tab opens before, so the default can't pick one it would pass over. */
-    const waiting = () => offeredIn(views(), region, layout(), deps.kit, subject).some((v) => v.id !== hostView && v.module && v.tab && !hosting.loaded(v))
+    const waiting = () => offeredIn(views(), region, layout(), deps.kit, subject).some((v) => v.module && hosting.tabWords(v, subject) === 'waiting')
 
     /** @returns {TabOf[]} */
     function tabsOf() {
-      const offered = offeredIn(views(), region, layout(), deps.kit, subject).filter((v) => v.id !== hostView && v.module)
+      const offered = offeredIn(views(), region, layout(), deps.kit, subject).filter((v) => v.module)
       const own = ordered(offered, layout()[region.id]?.order).flatMap((v) => {
-        const words = exported(v, subject)
+        const words = hosting.tabWords(v, subject)
         return words === undefined || words === 'waiting' ? [] : [{ key: tabKey(v.id, subject.key), view: v, subject, words }]
       })
       const closedHere = unshown()
@@ -1057,11 +1035,10 @@ export function regions(deps) {
      * @param {View} view @returns {TabWords | undefined}
      */
     const wordsOf = (view) => {
-      if (!view.tab) return {}
       const at = held.get(view.id)
       if (at?.hosted.tallies()) return at.hosted.tab()
-      const module = hosting.loaded(view)
-      return module ? /** @type {Tab} */ (module[view.tab])(board(), boardSubject()) : (void hosting.moduleOf(view), undefined)
+      const words = hosting.tabWords(view, boardSubject())
+      return words === 'waiting' ? undefined : words
     }
 
     /** @param {View} view */
@@ -1117,9 +1094,8 @@ export function regions(deps) {
 
     /** What `view`'s tally says: its module's `tab` export on the board, once the module has arrived. @param {View} view @returns {TabWords | undefined} */
     const wordsOf = (view) => {
-      if (!view.tab) return undefined
-      const module = hosting.loaded(view)
-      return module ? /** @type {Tab} */ (module[view.tab])(board(), boardSubject()) : (void hosting.moduleOf(view), undefined)
+      const words = hosting.tabWords(view, boardSubject())
+      return words === 'waiting' ? undefined : words
     }
 
     /** @param {View} view @param {boolean} on */
@@ -1194,7 +1170,7 @@ export function regions(deps) {
         drop()
         const root = Object.assign(document.createElement('div'), { className: 'view-root' })
         el.body.append(root)
-        el.setAttribute('label', view.words.label)
+        el.setAttribute('label', dialogLabel(view, subject))
         el.dataset.subject = subject.key
         const hosted = hosting.mountView(view, root, subject, { scale: 'dialog', options: { ...laid, ...options } })
         held = { key: subject.key, view: view.id, root, hosted }
@@ -1230,6 +1206,7 @@ export function regions(deps) {
     onPick: (fn) => void (pickMain = fn),
     tabsAt,
     rows,
+    slots: hosting.slots,
     sections,
     entries,
     dialog,

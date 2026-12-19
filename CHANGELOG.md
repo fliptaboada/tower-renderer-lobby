@@ -6,6 +6,24 @@ fixes or polishes what is there.
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-19
+
+### Changed
+- Lobby now runs the tower's v2.71.0 page, so it needs a tower at API 2.102 or newer within 2.x (v2.71.0 and later).
+  On an older tower the tower refuses it and `tower extensions` says why; Lobby 0.10.0 still runs there.
+- New from the tower's v2.45 to v2.71 pages: a worker waiting on you is answered in its Brief. The banner over its
+  tabs says what it asks, a question or a plan (not the tool it asks with), has an **Open Brief** button, and steps
+  aside while the Brief or the terminal is showing. The same words are on its row in the sidebar.
+- Drafts aren't part of the page any more, but of the drafts extension. The palette lists any kept item, and the New
+  worker form opens on whatever you start it from, with that item's text as its first prompt.
+- The "read now" line under each command's rate limits is drawn by the quota extension, and it's gone when nothing
+  is drawn there.
+- A dialog about one worker names it in its title, such as "Export NOVA-03" for the Brief's export.
+
+### Fixed
+- An open Worktrees or Tidy well under a floor shows its heading once again, not twice: the page had renamed the
+  heading Lobby hides.
+
 ## [0.10.0] - 2026-12-14
 
 ### Added
