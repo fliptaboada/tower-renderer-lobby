@@ -323,7 +323,7 @@ const drawInbox = () => {
   inbox.classList.toggle('folded', mode === 'folded')
   side.classList.toggle('has-inbox', waits.length > 0)
   const tone = loudest(waits.map((w) => /** @type {{ card: import('/lib/board.js').Card }} */ (cards.get(w.id)).card)) ?? 'quiet'
-  // The folded sidebar's count of waits (the rail's) takes the same colour as the inbox's (lobby.css).
+  // The rail's count of waits on Floors takes the same colour as the inbox's (lobby.css).
   side.dataset.waitTone = tone
   if (!waits.length) return (inboxRows.replaceChildren(), inbox.replaceChildren())
   const head = el('button', `inbox-head ${tone}`)

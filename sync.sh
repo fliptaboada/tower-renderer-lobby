@@ -40,6 +40,10 @@ mv "$here/out.new/$modules/index.html" "$here/out.new/"
 # renderer.json names its theme sample (the module a theme's preview imports, from 2.47 in the settings dialog) by its
 # path from the renderer's root, which is now inside the modules' folder.
 [ -f "$here/out.new/renderer.json" ] && perl -pi -e "s#(\"themeSample\": *\")#\${1}$modules/#" "$here/out.new/renderer.json"
+# On the rail (from 2.115) Lobby goes by its own name and icon, not the page's: the stock page's renderer.json names
+# neither, so they are added here, the icon copied beside it.
+[ -f "$here/out.new/renderer.json" ] && node -e 'const fs = require("fs"), f = process.argv[1], r = JSON.parse(fs.readFileSync(f, "utf8")); fs.writeFileSync(f, JSON.stringify({ ...r, title: "Lobby", icon: "icon.svg" }, null, 2) + "\n")' "$here/out.new/renderer.json"
+cp "$here/icon.svg" "$here/out.new/"
 cp "$here/lobby.js" "$here/out.new/"
 # lobby.css puts each rule in the cascade layer of what it restyles (the elements in tower.design, the page's parts in
 # tower.page, a view's insides in tower.views), as a tower from 2.17 orders its page's CSS. An older page puts its CSS

@@ -6,6 +6,43 @@ fixes or polishes what is there.
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-21
+
+### Changed
+- Lobby now runs the tower's page as of v2.81.1 (commit d255b92c), so it needs a tower at API 2.119 or newer within
+  2.x (v2.81.1 and later). On an older tower the tower refuses it and `tower extensions` says why; Lobby 0.11.0 still
+  runs there.
+- New from the tower's v2.72 to v2.78 pages: the rail, a column on the window's left edge that switches between
+  Floors, the surfaces extensions add (Messages) and the tower's other renderers, each framed over the sidebar and
+  the main pane. The renderers' links leave the sidebar's foot for it.
+- New from the tower's v2.79 to v2.81 pages: Lobby hosts its own rail. Messages and the other renderers open inside
+  Lobby, not in the stock page, and the stock page is one entry among them. A renderer opened from the rail takes
+  the whole window right of it, shells dock included, and asking for a shell brings you back to Floors. A worker's
+  row drops the mark before what it said, and a prompt it hasn't started on reads "Prompt:" first, in muted text
+  (the inbox shows the same words).
+- The rail stands on the window's chrome, as the sidebar does, and the open entry is a raised tile, as a segmented
+  control draws its choice. Floors' count of waits takes the colour of the loudest wait, as the inbox's count does.
+  The Lobby theme for the tower's own page draws the rail the same way.
+- On the rail, Lobby goes by its name and a door of its own, not the page's plain glyph.
+
+## [0.11.0] - 2026-12-19
+
+### Changed
+- Lobby now runs the tower's v2.71.0 page, so it needs a tower at API 2.102 or newer within 2.x (v2.71.0 and later).
+  On an older tower the tower refuses it and `tower extensions` says why; Lobby 0.10.0 still runs there.
+- New from the tower's v2.45 to v2.71 pages: a worker waiting on you is answered in its Brief. The banner over its
+  tabs says what it asks, a question or a plan (not the tool it asks with), has an **Open Brief** button, and steps
+  aside while the Brief or the terminal is showing. The same words are on its row in the sidebar.
+- Drafts aren't part of the page any more, but of the drafts extension. The palette lists any kept item, and the New
+  worker form opens on whatever you start it from, with that item's text as its first prompt.
+- The "read now" line under each command's rate limits is drawn by the quota extension, and it's gone when nothing
+  is drawn there.
+- A dialog about one worker names it in its title, such as "Export NOVA-03" for the Brief's export.
+
+### Fixed
+- An open Worktrees or Tidy well under a floor shows its heading once again, not twice: the page had renamed the
+  heading Lobby hides.
+
 ## [0.10.0] - 2026-12-14
 
 ### Added

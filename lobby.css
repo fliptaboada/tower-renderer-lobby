@@ -505,15 +505,19 @@ dialog.sheet h2 { font-size: var(--fs-xl); }
 .keys > h3 { font: 600 var(--fs-s)/1.2 var(--ui); color: var(--faint); }
 #toasts .toast { border: 0; border-radius: var(--radius); box-shadow: var(--shadow-pop); }
 
-/* The rail, when the sidebar folds: the window's chrome, its lamps as they were. */
-.rail .count { box-shadow: none; background: var(--c, var(--needs)); color: var(--on, var(--on-needs)); }
-/* The rail's count of waits in the colour of the loudest wait, as the inbox's count (lobby.js names it on the sidebar). */
-.side[data-wait-tone="needs"] .rail .count { --c: var(--needs); --on: var(--on-needs); }
-.side[data-wait-tone="ready"] .rail .count { --c: var(--ready); --on: var(--on-ready); }
-.side[data-wait-tone="working"] .rail .count { --c: var(--working); --on: var(--on-working); }
-.side[data-wait-tone="offered"] .rail .count { --c: var(--offered); --on: var(--on-offered); }
-.side[data-wait-tone="broken"] .rail .count { --c: var(--broken); --on: var(--on-broken); }
-.side[data-wait-tone="quiet"] .rail .count { --c: var(--quiet); --on: var(--on-quiet); }
+/* The rail: the window's chrome, as the sidebar beside it is; the open entry a raised tile, as a segmented control
+   draws its choice. */
+:root { --rail-surface: var(--wall); }
+tower-rail .rail-entry:hover .rail-mark { background: color-mix(in oklab, var(--ink) 6%, transparent); }
+tower-rail .rail-entry[aria-current='page'] .rail-mark { background: var(--panel); color: var(--ink); box-shadow: var(--card-shadow); }
+/* Floors' count of waits in the colour of the loudest wait, as the inbox's count (lobby.js names it on the sidebar). */
+tower-rail [data-rail-entry="floors"] .rail-tally { background: var(--c, var(--needs)); color: var(--on, var(--on-needs)); }
+body:has(.side[data-wait-tone="needs"]) tower-rail [data-rail-entry="floors"] .rail-tally { --c: var(--needs); --on: var(--on-needs); }
+body:has(.side[data-wait-tone="ready"]) tower-rail [data-rail-entry="floors"] .rail-tally { --c: var(--ready); --on: var(--on-ready); }
+body:has(.side[data-wait-tone="working"]) tower-rail [data-rail-entry="floors"] .rail-tally { --c: var(--working); --on: var(--on-working); }
+body:has(.side[data-wait-tone="offered"]) tower-rail [data-rail-entry="floors"] .rail-tally { --c: var(--offered); --on: var(--on-offered); }
+body:has(.side[data-wait-tone="broken"]) tower-rail [data-rail-entry="floors"] .rail-tally { --c: var(--broken); --on: var(--on-broken); }
+body:has(.side[data-wait-tone="quiet"]) tower-rail [data-rail-entry="floors"] .rail-tally { --c: var(--quiet); --on: var(--on-quiet); }
 
 /* A worker's branch lives in its header (lobby.js adds a copy button after it), not in its sidebar card. */
 :is(.floors, .lobby-ghost) .sess .branch { display: none; }
@@ -599,7 +603,7 @@ dialog.sheet h2 { font-size: var(--fs-xl); }
   font: 600 var(--fs-s)/1 var(--ui); text-align: left; box-shadow: inset 0 -1px 0 var(--line); }
 .floor > .trays .tray.on[data-section]::after { content: ''; flex: none; width: 20px; height: 20px; margin-left: auto; background: var(--muted);
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='m6 6 8 8M14 6l-8 8'/%3E%3C/svg%3E") center / 20px no-repeat; }
-.floor > .worktrees .drafts-head:first-child:not(:has(button)) { display: none; }
+.floor > .worktrees .part-head:first-child:not(:has(button)) { display: none; }
 /* An open item: ticked, and an × in the tick's place while pointed at, since clicking it closes what it opened. */
 .floor-menu [role="menuitem"] .uncheck { display: none; flex: none; place-items: center; }
 .floor-menu [role="menuitem"] .uncheck .icon { width: 14px; height: 14px; }

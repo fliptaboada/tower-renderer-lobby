@@ -1,7 +1,7 @@
 import { offeredCall } from '/lib/board.js'
 import { shellWhere, whyNot } from '/lib/cards.js'
 import { shellPlaces } from '/lib/spawn.js'
-import { mountTermView } from '/lib/terminal.js'
+import { mountTermView, shellIo } from '/lib/terminal.js'
 import { ICON, morphPanel, pressing } from '/lib/view.js'
 import { domId } from '/lib/morph.js'
 import { esc } from '/lib/words.js'
@@ -9,7 +9,7 @@ import { $, byStart, toast, told } from './kit.js'
 
 /**
  * @import { Board, Floor } from '/lib/board.js'
- * @import { ShellStream, TermFont, TermMode, TermViewHandle } from '/lib/terminal.js'
+ * @import { TermFont, TermMode, TermViewHandle } from '/lib/terminal.js'
  */
 
 /**
@@ -21,6 +21,7 @@ import { $, byStart, toast, told } from './kit.js'
  *   termFont: () => TermFont,
  *   run: (id: string, e: KeyboardEvent) => boolean,
  *   showMode: (el: HTMLElement, mode: TermMode) => void,
+ *   unstage: () => void,
  * }} ShellsDeps
  */
 
@@ -30,11 +31,10 @@ import { $, byStart, toast, told } from './kit.js'
  * @param {ShellsDeps} deps
  */
 export function shells(deps) {
-  const { board, floorInView, paint, floorOf, termFont, run, showMode } = deps
+  const { board, floorInView, paint, floorOf, termFont, run, showMode, unstage } = deps
 
   /** The shell open in the dock: its id and terminal view. @type {{ id: string, view: TermViewHandle } | undefined} */
   let shell
-  const SHELL_SCROLLBACK = 2000
   /** An open shell's pane, under the dock's tabs: its least height, and its height until the viewer drags. */
   const SHELL_MIN_PX = 120
   const SHELL_DEFAULT = '38vh'
@@ -66,6 +66,7 @@ export function shells(deps) {
 
   /** @param {string} id */
   function openShell(id) {
+    unstage()
     closeShell()
     $('shell-pane').style.cssText = paint(board().shells.find((sh) => sh.id === id)?.project)
     $('main').classList.add('shell-open')
@@ -74,19 +75,13 @@ export function shells(deps) {
     split.setAttribute('default-size', `calc(${SHELL_DEFAULT} + ${chrome}px)`)
     split.removeAttribute('disabled')
     const view = mountTermView($('s-screen'), { Terminal, FitAddon: FitAddon.FitAddon, WebLinksAddon: WebLinksAddon.WebLinksAddon, UnicodeGraphemesAddon: UnicodeGraphemesAddon.UnicodeGraphemesAddon }, {
-      watch: (on) => tower.watch(`shell/${id}`, (msg) => on(/** @type {ShellStream} */ (msg))),
-      resize: (size) => tower.call('shell/resize', { id, ...size }),
-      send: (data) => tower.shellKeys(id, data),
-      wheelReports: false,
-      scrollback: SHELL_SCROLLBACK,
+      ...shellIo(tower, id, () => /** @type {string} */ (board().shells.find((sh) => sh.id === id)?.cwd)),
       font: termFont,
       keymap: () => board().keys,
       run,
       mode: (mode) => showMode($('s-mode'), mode),
       end: (msg) => (msg.t === 'error' && toast(msg.message), closeShell()),
       error: (err) => toast(err.message),
-      upload: (name, data) => tower.call('upload', { name, data }).then((r) => r.path),
-      files: { cwd: () => /** @type {string} */ (board().shells.find((sh) => sh.id === id)?.cwd), edit: (path, line) => tower.call('edit', { path, line }) },
     })
     shell = { id, view }
     renderDock()
@@ -101,7 +96,7 @@ export function shells(deps) {
   const toggleShell = (id) => (id === shell?.id ? closeShell() : openShell(id))
 
   /** Focuses the shell `id`, opened in the dock unless it is the one open there. @param {string} id */
-  const focusShell = (id) => (id === shell?.id ? shell.view.term()?.focus() : openShell(id))
+  const focusShell = (id) => (id === shell?.id ? (unstage(), shell.view.term()?.focus()) : openShell(id))
 
   /** The id of the shell open in the dock. */
   const openShellId = () => shell?.id

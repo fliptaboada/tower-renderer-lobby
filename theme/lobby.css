@@ -378,5 +378,7 @@ dialog.palette { margin-top: 16vh; border-radius: 14px; }
 .xterm .xterm-scrollable-element > .scrollbar > .slider { background: #ffffff33 !important; }
 .xterm .xterm-scrollable-element > .scrollbar { background: transparent !important; }
 
-/* The rail, when the sidebar folds. */
-.rail .count { box-shadow: none; }
+/* The rail: the window's chrome, as the sidebar beside it is; the open entry a raised tile. */
+:root { --rail-surface: var(--wall); }
+tower-rail .rail-entry:hover .rail-mark { background: color-mix(in oklab, var(--ink) 6%, transparent); }
+tower-rail .rail-entry[aria-current='page'] .rail-mark { background: var(--panel); color: var(--ink); box-shadow: var(--card-shadow); }

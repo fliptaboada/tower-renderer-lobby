@@ -1,11 +1,12 @@
 # The tower's page in page/: RegiByte/the-tower's renderers/page at this commit, unchanged, the one Lobby was last
-# checked with. sync.sh builds Lobby from it on a tower whose API has the same major and this minor or newer; the
-# nightly check moves it forward in a pull request once a newer upstream passes.
+# checked with. sync.sh builds Lobby from it on a tower whose API has the same major and extension.json's minor or newer
+# (below `api` when the page reads nothing newer); the nightly check moves it forward in a pull request once a newer
+# upstream passes.
 # One exception: regions.js carries fliptaboada/the-tower's commits ac6cd876 (a web link clicked in a worker's
 # terminal opens as the worker's web page), 69b9ea6c (each page a tab of its own) and 59494625 (a ⌘-clicked one opens in
 # the default browser), loading what they need
 # (`/lib/browser-tab.js`, `webSubject`) only when the tower has it: upstream's tower doesn't yet, so there a link opens
 # a browser tab as before. A newer upstream that has them replaces the port.
-commit=615bbb102f007faf6cb11ee2e844377e880eb490
-tag=v2.44.0-2-g615bbb10
-api=2.81
+commit=d255b92cb2e715980b0d395b5a78f6c4ed3654f7
+tag=v2.81.1-28-gd255b92c
+api=2.123

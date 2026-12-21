@@ -1,12 +1,11 @@
-import { boardSubject, callOf, can, cardSubject, crewFoldsOf, crewTreeIn, dutyOrderIn, floorSubject, goneHome, goneHomeLine, hiresBy, orderMoving, projectOfKey, workerKeyOf, workersIn } from '/lib/board.js'
-import { addedTidyOf, ATTENTION_NAME, branchLine, carriedLine, editedRows, extraUsageLine, gistLine, goneBases, heededAsks, heededWaits, heldActions, keptBranchLines, lampOf, mainUnreadHtml, LIMITS_STALE_MS, limitsFromTitle, loudest, paceLine, pairLineOf, pastCount, renderersHtml, resetLine, risky, satellitesOf, shelfKind, shelfSource, statusName, statusTitle, statusWord, strandedOf, SUBAGENT_FADE_MS, subagentTitle, tidyLine, tidyRowAsk, tidyRows, verbHint, verbLabel, WAITING_NAME, weekElapsed, WORKTREE_STATE_NAME, WORKTREE_VERB_NAME, worktreeBranch, worktreeRisk } from '/lib/cards.js'
+import { boardSubject, callOf, can, cardSubject, crewFoldsOf, crewTreeIn, floorSubject, goneHome, goneHomeLine, hiresBy, orderMoving, projectOfKey, workerKeyOf, workersIn } from '/lib/board.js'
+import { addedTidyOf, ATTENTION_NAME, branchLine, carriedLine, editedRows, extraUsageLine, goneBases, heededAsks, heededWaits, heldActions, keptBranchLines, lampOf, mainUnreadHtml, LIMITS_STALE_MS, limitsFromTitle, loudest, paceLine, pairLineOf, pastCount, resetLine, risky, satellitesOf, shelfKind, shelfSource, statusName, statusTitle, statusWord, strandedOf, SUBAGENT_FADE_MS, subagentTitle, tidyLine, tidyRowAsk, tidyRows, verbHint, verbLabel, WAITING_NAME, weekElapsed, WORKTREE_STATE_NAME, WORKTREE_VERB_NAME, worktreeBranch, worktreeRisk } from '/lib/cards.js'
 import { subjectAreaHtml, subjectButtonHtml, subjectHtml } from '/lib/elements.js'
 import { keyshortcuts } from '/lib/keys.js'
 import { addedActions, badgesOf, drawnActions, exemptionsOf, isOnScreen, lineId, overflowOf, rankedBadges, rankedLines } from '/lib/layout.js'
 import { ICON, keyedTip, morphPanel, originIcon, SHELF_ICON, withIcons } from '/lib/view.js'
 import { domId } from '/lib/morph.js'
 import { base, esc, noun, plural, span } from '/lib/words.js'
-import { commandProbes, PROBE_ATTENTION, probeLine, probeTitle } from './clients.js'
 import { onDuty, lineOf, $, fillOf, told } from './kit.js'
 import { actionsHtml, asksHtml, badgeHtml, badgesHtml, drawCount, iconButtonsHtml, moreOf } from './added.js'
 
@@ -28,7 +27,7 @@ import { actionsHtml, asksHtml, badgeHtml, badgesHtml, drawCount, iconButtonsHtm
  */
 
 /** What the sidebar foot's fold button says: what unfolding it shows. */
-const FOOT_FOLD_LABEL = 'config · renderers'
+const FOOT_FOLD_LABEL = 'config'
 
 /**
  * A worker's row in the sidebar, from its card and the parts the sidebar reads around it: also what a theme's preview
@@ -76,6 +75,7 @@ export const floorPlateHtml = (f, { n, open, style, sign, body }) => `<section c
  *   findCard: (id: string | undefined) => Card | undefined,
  *   at: (id: string) => { kind: string, project: string, name: string } | undefined,
  *   trayRowsHtml: (f: Floor) => string,
+ *   limitsFootHtml: (limits: CommandLimits) => string,
  *   heed: () => Heed,
  *   withKeys: (what: string, id: string) => string,
  *   opensHtml: (subject: Subject) => string,
@@ -86,12 +86,12 @@ export const floorPlateHtml = (f, { n, open, style, sign, body }) => `<section c
 
 /**
  * The sidebar: each floor under its sign, folded or open, with its directories, shelf, offers, workers by crew and
- * trays of what it keeps; the counts and the limits above them, the rail it folds to, and the drawer it opens as on a
+ * trays of what it keeps; the counts and the limits above them, how it hides beside the rail, and the drawer it opens as on a
  * narrow window.
  * @param {SidebarDeps} deps
  */
 export async function sidebar(deps) {
-  const { render, selected, callsign, heldWhy, heldHtml, letGoHtml, unresumableHtml, board, pageNow, floorOf, paint, viewer, keepViewer, findCard, at, trayRowsHtml, heed, withKeys, opensHtml, holdsOf, regionLayout } = deps
+  const { render, selected, callsign, heldWhy, heldHtml, letGoHtml, unresumableHtml, board, pageNow, floorOf, paint, viewer, keepViewer, findCard, at, trayRowsHtml, limitsFootHtml, heed, withKeys, opensHtml, holdsOf, regionLayout } = deps
   /** The web page of each project directory's origin remote. @type {Record<string, string>} */
   let origins = {}
 
@@ -427,7 +427,7 @@ export async function sidebar(deps) {
 
   /** The floor's worktrees and the branches the tower kept. @param {Floor} f */
   const worktreesHtml = (f) => `<div class="worktrees">
-    <div class="drafts-head eyebrow">Worktrees</div>
+    <div class="part-head eyebrow">Worktrees</div>
     ${f.worktrees.map((w) => worktreeHtml(f, w)).join('')}${f.branches.map((b) => keptBranchHtml(f, b)).join('')}</div>`
 
   /**
@@ -436,9 +436,9 @@ export async function sidebar(deps) {
    * @param {Floor} f
    */
   const tidyHtml = (f) => `<div class="worktrees">
-    ${can(f, 'tidy') ? `<div class="drafts-head eyebrow">${esc(tidyLine(f.tidy, addedTidyOf(board(), f)))}<button class="tidy-all" data-tidy="${f.id}" data-tip="do all of it, as listed">${verbLabel('floor', 'tidy')}</button></div>
+    ${can(f, 'tidy') ? `<div class="part-head eyebrow">${esc(tidyLine(f.tidy, addedTidyOf(board(), f)))}<button class="tidy-all" data-tidy="${f.id}" data-tip="do all of it, as listed">${verbLabel('floor', 'tidy')}</button></div>
     ${tidyRows(f, Date.now(), addedTidyOf(board(), f)).map(tidyRowHtml).join('')}` : ''}
-    ${editedRows(f).length ? `<div class="drafts-head eyebrow" data-tip="landed as copies, some edited on the way: not in Tidy all, look first and remove each on its own">landed edited</div>${editedRows(f).map(editedRowHtml).join('')}` : ''}</div>`
+    ${editedRows(f).length ? `<div class="part-head eyebrow" data-tip="landed as copies, some edited on the way: not in Tidy all, look first and remove each on its own">landed edited</div>${editedRows(f).map(editedRowHtml).join('')}` : ''}</div>`
 
   /** A worktree or kept branch that landed edited: what landing changed, and a press that removes only it. @param {EditedRow} r */
   const editedRowHtml = (r) => `<div class="wt" data-tip="${esc(r.title)}"><span class="n"><b>${withIcons(esc(r.what))}</b></span><span class="st">${esc(r.does)}</span>
@@ -592,29 +592,18 @@ export async function sidebar(deps) {
     <div class="meter" style="--fill:${fillOf(pct, 85)}"><i style="width:${pct}%"></i>${pace}</div></div>`
   }
 
-  /**
-   * A command's quota probe under its limits while it runs: its line, its state's colour on the lamp, and in full on hover.
-   * @param {CommandLimits} entry @param {number} now
-   */
-  const probeHtml = (entry, now) => {
-    const p = commandProbes(board()).find((probe) => probe.command === entry.command)
-    if (!p) return ''
-    const named = entry.command === undefined ? '' : ` data-probe-command="${esc(entry.command)}"`
-    return `<small class="probe ${PROBE_ATTENTION[p.state]}" id="${esc(domId('probe', entry.command ?? ''))}" data-tip="${esc(probeTitle(p, now))}"><span class="lamp"></span>${esc(probeLine(p, now))}<button class="probe-run" data-probe-run="quota"${named} data-tip="read it now: at most once a minute">read now</button></small>`
-  }
-
-  /** Extra usage while it is on, as the probe last read it. @param {CommandLimits} entry @param {number} now */
+  /** Extra usage while it is on, as last read. @param {CommandLimits} entry @param {number} now */
   const extraHtml = ({ extraUsage: e }, now) =>
     e?.enabled ? `<small class="extra${e.reached ? ' spent' : ''}" data-tip="credits spent past the plan's limits, read ${span(now - e.at)} ago">${esc(extraUsageLine(e))}</small>` : ''
 
   /**
    * A command's rate limits as of their reading, dimmed once it is old enough to have moved, then its extra usage and
-   * the probe that reads them, under its name where `argv` names its commands.
+   * what extensions draw under them (`limits.foot`), under its name where `argv` names its commands.
    * @param {CommandLimits} entry @param {number} now
    */
   const commandLimitsHtml = (entry, now) => {
     const name = entry.command === undefined ? '' : `<small class="command">${esc(entry.command)}</small>`
-    const after = `${extraHtml(entry, now)}${probeHtml(entry, now)}`
+    const after = `${extraHtml(entry, now)}${limitsFootHtml(entry)}`
     if (!entry.rateLimits.length) return `<div class="account">${name}<small>no rate-limit reading yet</small>${after}</div>`
     const age = now - /** @type {number} */ (entry.rateLimitsAt)
     return `<div class="account">${name}${entry.rateLimits.map((r) => limitHtml(r, now)).join('')}
@@ -636,7 +625,7 @@ export async function sidebar(deps) {
   /** The limits folded into one chip: the tightest limit's name and percentage, loud once it is hot. @param {number} now */
   const limitsPill = (now) => {
     const all = board().limits.flatMap((entry) => entry.rateLimits)
-    if (!all.length) return { cls: 'chip quiet', html: '<span class="lamp"></span>–<span class="sr-only"> no limits read</span>', tip: 'no limits read: no rate-limit reading yet, click for the probe that reads them' }
+    if (!all.length) return { cls: 'chip quiet', html: '<span class="lamp"></span>–<span class="sr-only"> no limits read</span>', tip: 'no limits read: no rate-limit reading yet, click for more' }
     const { limit: r, entry } = tightestLimit()
     const tone = limitTone(r.percentUsed)
     const name = r.kind.replace('five_hour', '5h').replace('seven_day', 'week').replaceAll('_', ' ')
@@ -658,16 +647,6 @@ export async function sidebar(deps) {
     morphPanel($('limits').body, limitsHtml(now))
   }
 
-  /** The collapsed sidebar: a way back, the waiting count, and a lamp per session on duty, each by its card's id. */
-  /** @param {number} waiting */
-  const railHtml = (waiting) =>
-    `<button class="icon-btn" data-toggle-side aria-label="show the sidebar" ${keyedTip(board().keys, 'show the sidebar', 'sidebar')}>${ICON.sidebar}</button>
-  ${waiting ? `<span class="count" data-tip="waiting on you">${waiting}<span class="sr-only"> waiting on you</span></span>` : ''}
-  ${dutyOrderIn(board(), viewer().crewsOrder).map((c) => {
-      const title = esc(callsign(c.id) + ' · ' + statusName(c) + (gistLine(c) ? ' · ' + gistLine(c) : ''))
-      return `<a class="lamp ${lampOf(c)} ${callsYou(c) ? 'calls' : ''} ${c.id === selected() ? 'sel' : ''}" id="${esc(domId('rail', `card:${c.id}`))}" href="#${c.id}"${c.id === selected() ? ' aria-current="true"' : ''} aria-label="${title}" data-tip="${title}"></a>`
-    }).join('')}`
-
   /** The header's buttons name the chords of the commands they share, as the config binds them. */
   function paintKeys() {
     $('keys-open').dataset.tip = withKeys('shortcuts and what the statuses mean', 'help')
@@ -676,15 +655,15 @@ export async function sidebar(deps) {
     $('side-hide').setAttribute('aria-keyshortcuts', keyshortcuts(board().keys, 'sidebar'))
   }
 
-  /** Under this width the sidebar is a rail, and the sidebar key opens it over the main pane until something opens there. */
+  /** Under this width the sidebar is hidden beside the rail, and the sidebar key opens it over the main pane until something opens there. */
   const narrow = matchMedia('(max-width: 900px)')
 
   function closeDrawer() {
     document.body.classList.remove('drawer')
   }
 
-  /** The sidebar's split resizes it only at its full width: a rail or a drawer keeps its own. */
-  const fitSplit = () => $('side-split').toggleAttribute('disabled', narrow.matches || document.body.classList.contains('collapsed'))
+  /** The sidebar's split resizes it only at its full width: hidden, a drawer or under a framed renderer, it takes no room of its own. */
+  const fitSplit = () => $('side-split').toggleAttribute('disabled', narrow.matches || document.body.classList.contains('collapsed') || document.body.classList.contains('staged'))
   narrow.addEventListener('change', fitSplit)
 
   const COLLAPSED_KEY = 'side.collapsed'
@@ -716,15 +695,13 @@ export async function sidebar(deps) {
   fold.open = (await tower.store.get(FOOT_KEY)) === true
   fold.addEventListener('openchange', (e) => e.target === fold && tower.store.set(FOOT_KEY, /** @type {CustomEvent<{ value: boolean }>} */ (e).detail.value))
   $('fold-open').innerHTML = `${FOOT_FOLD_LABEL}${ICON.caret}`
-  $('fold-open').dataset.tip = 'the config file and the other renderers: fold or unfold them'
+  $('fold-open').dataset.tip = 'the config file: fold or unfold it'
 
   $('keys-open').innerHTML = ICON.help
   $('side-hide').innerHTML = ICON.sidebar
 
   told(tower.get('origins')).then((o) => o && ((origins = o), render()))
 
-  /** Every renderer of the same system: this one, the others to open, and those not built yet. */
-  told(tower.get('renderers')).then((r) => r && ($('renderers').innerHTML = renderersHtml(r.renderers, location.pathname.split('/')[2], tower.framed)))
 
-  return { origins: () => origins, wireCrewGrips, toggleSection, toggleCrewFold, forgetFold, toggleFloor, floorHtml, boardSignHtml, paintLimits, railHtml, paintKeys, closeDrawer, toggleSide }
+  return { origins: () => origins, wireCrewGrips, toggleSection, toggleCrewFold, forgetFold, toggleFloor, floorHtml, boardSignHtml, paintLimits, paintKeys, closeDrawer, toggleSide, fitSplit }
 }
