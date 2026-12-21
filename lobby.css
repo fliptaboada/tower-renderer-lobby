@@ -220,6 +220,8 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
 
 /* Floors: section heads, their colour a small mark; + and the floor's commands show on hover. */
 .floors { padding: var(--sp-xs) var(--sp-l) var(--sp-l); gap: var(--sp-m); }
+/* No rule between floors: the gap and each floor's head keep them apart. */
+.floors > .floor + .floor { border-top: 0; }
 .floor.folded + .floor.folded { margin-top: calc(var(--sp-2xs) - var(--sp-m)); }
 .floors .sign { padding: var(--sp-2xs) 0 var(--sp-2xs) var(--sp-s); gap: var(--sp-s); background: var(--wall); border: 0; box-shadow: none; color: var(--ink); border-radius: var(--radius); }
 .floors .sign:hover { background: color-mix(in oklab, var(--ink) 5%, var(--wall)); }

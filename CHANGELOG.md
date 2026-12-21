@@ -6,6 +6,11 @@ fixes or polishes what is there.
 
 ## [Unreleased]
 
+## [0.12.1] - 2026-12-21
+
+### Fixed
+- The sidebar draws no lines between floors: the floors are set apart by their spacing and their heads.
+
 ## [0.12.0] - 2026-12-21
 
 ### Changed
@@ -273,7 +278,8 @@ fixes or polishes what is there.
 - Lobby's version at the foot of the sidebar, which copies a line for a bug report.
 - The MIT license.
 
-[Unreleased]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.10.0...HEAD
+[Unreleased]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.12.1...HEAD
+[0.12.1]: https://github.com/fliptaboada/tower-renderer-lobby/releases/tag/v0.12.1
 [0.10.0]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.8.1...v0.9.0
 [0.8.1]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.8.0...v0.8.1
