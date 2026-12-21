@@ -82,7 +82,7 @@ design tokens, which may change between tower versions.
 
 ## Which version you run
 
-The sidebar's foot shows it: **Lobby 0.12.0** on the Extensions line, before "config". Its tip says
+The sidebar's foot shows it: **Lobby 0.12.1** on the Extensions line, before "config". Its tip says
 the commit it was built from (with a `+` when your clone has changes of its own), the day of the build and the
 tower's version; press it to copy that line, for a bug report. Releases are tagged `v<version>`, after the number
 in `VERSION`, and [CHANGELOG.md](CHANGELOG.md) says what each one changed (each tag's message carries its section
