@@ -3,7 +3,7 @@
   "version": "0.12",
   "title": "Lobby",
   "description": "A restyled copy of the tower's page: the inbox, the floor menus and a regrouped sidebar, over the tower's own modules. Also offers its look as a theme for the tower's own page (lobby/lobby), without its behaviour.",
-  "requires": { "tower": "2.115" },
+  "requires": { "tower": "2.119" },
   "renderers": { "lobby": { "root": "out" } },
   "themes": { "page": { "lobby": { "title": "Lobby", "file": "theme/lobby.css" } } }
 }
