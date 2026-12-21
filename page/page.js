@@ -407,7 +407,7 @@ const floorInView = () => floorOfView(view(), (id) => findCard(id)?.project) ?? 
 
 const { showMode, termFont, applyTermFont, leaveTerminal } = screen({ board, refont: () => (mainRegion.refont(), refontShell()) })
 
-const { shellFloor, renderDock, refontShell, reschemeShell, toggleShell, spawnShell, spawnShellAt, focusShell, focusedShell, openShellId, closeShell } = shells({ board, floorInView, paint, floorOf, termFont, run, showMode })
+const { shellFloor, renderDock, refontShell, reschemeShell, toggleShell, spawnShell, spawnShellAt, focusShell, focusedShell, openShellId, closeShell } = shells({ board, floorInView, paint, floorOf, termFont, run, showMode, unstage })
 const { paintTip } = tipStrip({ viewer, keys: () => board().keys, now: pageNow })
 
 
@@ -1495,7 +1495,7 @@ let tellingNext = false
  */
 const tellRail = () => {
   let waiting = false
-  for (const e of railEntries(board(), renderers.renderers, layout())) {
+  for (const e of railEntries(board(), renderers.renderers, declared, layout())) {
     if (e.t !== 'surface') continue
     const said = railSurfaces.said(e.id)
     if (said === 'waiting') waiting = true
@@ -1505,11 +1505,22 @@ const tellRail = () => {
 }
 
 /**
+ * Leaves a renderer framed for where the rail's Floors entry goes, as pressing it does: the dock is hidden under the
+ * stage, and a shell asked for opens there. The stage goes at once, so the shell opens in a dock on screen.
+ */
+function unstage() {
+  if (!document.body.classList.contains('staged')) return
+  location.hash = railNav.querySelector('[data-rail-entry="floors"]')?.getAttribute('href') ?? ''
+  document.body.classList.remove('staged')
+  fitSplit()
+}
+
+/**
  * What the rail's entry open asks of the page, read from the location: a surface's view in the sidebar, the sidebar
  * gone under a renderer framed; the rail told where the page now is.
  */
 const paintRail = () => {
-  const entries = railEntries(board(), renderers.renderers, layout())
+  const entries = railEntries(board(), renderers.renderers, declared, layout())
   const at = view()
   const current = railCurrent(entries, at.t === 'view' ? at.location : undefined)
   const surface = entries.find((e) => e.t === 'surface' && e.id === current)
@@ -2057,8 +2068,10 @@ tower.onScheme(() => (recolourTerminals(), render()))
 tower.onThemes(() => (recolourTerminals(), placedRegions.forEach((r) => r.remeasure()), render()))
 tower.prefs.on(() => (applyTermFont(), recolourTerminals(), placedRegions.forEach((r) => r.remeasure()), render()))
 document.fonts.addEventListener('loadingdone', () => placedRegions.forEach((r) => r.remeasure()))
+/** The keys of `tower.store` the page draws from: the viewer's record and their layout. A view's own keys, such as a draft saved as it is typed, never redraw the page. */
+const VIEWER_STORE_KEYS = new Set([...Object.values(VIEWER_KEYS), LAYOUT_KEY])
 // A view or a framed page set a key the viewer's record keeps, such as a dismissal.
-tower.store.on(() => void rereadViewer().then(render))
+tower.store.on((key) => void (VIEWER_STORE_KEYS.has(key) && rereadViewer().then(render)))
 
 /** Whether the keydown `e` is a field's: typed into one, or pressed while a dialog over the page is open. @param {KeyboardEvent} e */
 const isTyping = (e) => typedInto(e) || asking() || $('spawn').open || $('keys').open || $('landing').open || $('palette').open || $('patterns').open || Boolean(document.querySelector('[data-view] dialog[open]'))
