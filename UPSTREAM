@@ -7,6 +7,6 @@
 # the default browser), loading what they need
 # (`/lib/browser-tab.js`, `webSubject`) only when the tower has it: upstream's tower doesn't yet, so there a link opens
 # a browser tab as before. A newer upstream that has them replaces the port.
-commit=d255b92cb2e715980b0d395b5a78f6c4ed3654f7
-tag=v2.81.1-28-gd255b92c
-api=2.123
+commit=1de4eb922c5ebb66c5056844a7dd0021be45961e
+tag=v2.88.0-12-g1de4eb92
+api=2.141

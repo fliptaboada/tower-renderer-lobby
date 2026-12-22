@@ -112,7 +112,7 @@ function render() {
   document.title = waiting + offered ? `(${waiting + offered}) The Tower` : 'The Tower'
   morphPanel($('tally'), [
     tallyChipHtml(`waits ${loudest(waitsOnYou()) ?? 'quiet'} some`, 'waits', waiting, WAITING_NAME, `${waiting} ${WAITING_NAME}: ${WAITING_MEANS}`),
-    tallyChipHtml('offered some', 'offered', offered, 'offered', withKeys(`${offered} offered: what extensions ask of you that you haven't dismissed: the next waiting goes to them after the workers waiting on you`, 'next-waiting')),
+    tallyChipHtml('offered some', 'offered', offered, 'Requests', withKeys('Requests to review. Visit workers waiting on you first, with questions at the front, then requests.', 'next-waiting')),
     .../** @type {Attention[]} */ (['needs', 'ready', 'working', 'quiet', 'broken'])
       .map((a) => tallyChipHtml(a, a, count(a), ATTENTION_NAME[a], `${count(a)} ${ATTENTION_NAME[a]}: ${ATTENTION_MEANS[a]}\n\n${ON_DUTY_MEANS}`)),
   ].join(''))
@@ -250,7 +250,7 @@ const pageHandlers = {
   'next-waiting': (s) => {
     const attended = attentionOrder(s.board ?? BLANK, heedOf(s))
     const step = nextAttended(attended, s.visited, { id: cardIdOf(s.view), at: s.view.t === 'view' ? s.view.location : undefined })
-    return [into({ ...s, visited: step.visited }), step.to ? { type: 'attend-to', to: step.to } : { type: 'toast', message: attended.length ? 'Nobody else is waiting on you' : 'Nobody is waiting on you' }]
+    return [into({ ...s, visited: step.visited }), step.to ? { type: 'attend-to', to: step.to } : { type: 'toast', message: attended.length ? 'No more workers or requests in the queue' : 'No workers or requests in the queue' }]
   },
   dismiss: attend,
   ring: attend,
@@ -345,7 +345,7 @@ const WORKER = 'tower/card'
 
 page.dispatch({ type: 'stored', viewer: viewer() })
 
-const { callsign, cards, paint, waitsOnYou, floorsTopDown, letGoHtml, unresumableHtml, heldWhy, heldHtml, withKeys, floorOf } = boardKit({ findCard: (id) => findCard(id), board, heed, lostAt })
+const { callsign, cards, paint, waitsOnYou, floorsTopDown, unresumableHtml, heldWhy, heldHtml, withKeys, floorOf } = boardKit({ findCard: (id) => findCard(id), board, heed, lostAt })
 
 /** The colour of the floor `v` is on, for the element it draws in. @param {MainView} v @returns {string} */
 const floorPaint = (v) => paint(floorOfView(v, projectOfCard))
@@ -440,7 +440,7 @@ function noticeShown(all) {
   shownPrimed = true
 }
 
-const { origins, wireCrewGrips, toggleSection, toggleCrewFold, forgetFold, toggleFloor, floorHtml, boardSignHtml, paintLimits, paintKeys, closeDrawer, toggleSide, fitSplit } = await sidebar({ render, selected, callsign, heldWhy, heldHtml, letGoHtml, unresumableHtml, board, pageNow, floorOf, paint, viewer, keepViewer, findCard, at, trayRowsHtml: (f) => trayRowsHtml(f), limitsFootHtml: (limits) => limitsFoot.slotHtml(limitsSubject(limits)), heed, withKeys, opensHtml: (subject) => opensHtml(subject), holdsOf: (region) => placing().regions.find((r) => r.id === region)?.holds ?? [], regionLayout: (region) => { const p = placing(); return { region: p.regions.find((r) => r.id === region), entry: p.layout[region] } } })
+const { origins, wireCrewGrips, toggleSection, toggleCrewFold, forgetFold, toggleFloor, floorHtml, boardSignHtml, paintLimits, paintKeys, closeDrawer, toggleSide, fitSplit } = await sidebar({ render, selected, callsign, heldWhy, heldHtml, unresumableHtml, board, pageNow, floorOf, paint, viewer, keepViewer, findCard, at, trayRowsHtml: (f) => trayRowsHtml(f), limitsFootHtml: (limits) => limitsFoot.slotHtml(limitsSubject(limits)), heed, withKeys, opensHtml: (subject) => opensHtml(subject), holdsOf: (region) => placing().regions.find((r) => r.id === region)?.holds ?? [], regionLayout: (region) => { const p = placing(); return { region: p.regions.find((r) => r.id === region), entry: p.layout[region] } } })
 watchCalls(/** @type {HTMLElement} */ (document.querySelector('.side')))
 wireCrewGrips($('floors'))
 
@@ -2279,7 +2279,11 @@ tower.subscribe(async (next) => {
   render()
 })
 
-/** Opens a location (`/lib/layout.js`), as a link to its hash would: a worker of an archive read first. @param {import('/lib/view.js').Location} location */
+/**
+ * Goes to a location (`/lib/layout.js`), a worker of an archive read first. The view open follows it in place when it
+ * is the same place on other args: a view that moved itself (a framed renderer's own hash, a shelf entry's file) says
+ * where it is now. @param {import('/lib/view.js').Location} location
+ */
 const goTo = (location) => opening(mainViewOf(location, has))
 
 /**
@@ -2298,7 +2302,7 @@ function route(wanted) {
 function openFresh(named) {
   const at = view()
   if (named.t === 'view' && at.t === 'view' && sameRoom(at, named) && String(named.location.args) !== String(at.location.args)) return reopen(named)
-  void opening(named)
+  return opening(named)
 }
 
 /**
