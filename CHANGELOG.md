@@ -6,6 +6,19 @@ fixes or polishes what is there.
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-22
+
+### Changed
+- Lobby now runs the tower's page as of v2.88.0 (commit 1de4eb92), so it needs a tower at API 2.130 or newer within
+  2.x (v2.83.0 and later). On an older tower the tower refuses it and `tower extensions` says why; Lobby 0.12.1 still
+  runs there.
+- A stopped worker's Resume is an icon at the end of its card's name row, beside the ⋯, shown while you point at the
+  card. It no longer covers the worker's status, time and last words, and the card keeps its height. Let go is in the
+  card's ⋯ menu.
+- New from the tower's v2.82 to v2.88 pages: opening a worker or a view keeps the one you were on drawn until the new
+  one is ready, so the main pane no longer shows it empty in between.
+- What extensions ask of you is called "requests" in the counts, and a few tips and messages use plainer words.
+
 ## [0.12.1] - 2026-12-21
 
 ### Fixed
@@ -278,7 +291,8 @@ fixes or polishes what is there.
 - Lobby's version at the foot of the sidebar, which copies a line for a bug report.
 - The MIT license.
 
-[Unreleased]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.12.1...HEAD
+[Unreleased]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.13.0...HEAD
+[0.13.0]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.12.1...v0.13.0
 [0.12.1]: https://github.com/fliptaboada/tower-renderer-lobby/releases/tag/v0.12.1
 [0.10.0]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.8.1...v0.9.0

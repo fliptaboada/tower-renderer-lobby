@@ -205,6 +205,8 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
    numbers. The plain chips draw no background, so they need little padding of their own. */
 .glance .chip { flex: none; white-space: nowrap; padding-inline: var(--sp-2xs); }
 .glance .tally .chip.terse .chip-word { display: none; }
+/* The page names what extensions ask "Requests"; the other counts' words are lowercase. */
+.glance .tally .chip.offered .chip-word { text-transform: lowercase; }
 .glance.tight { column-gap: 1px; }
 .glance.tight .chip { padding-inline: 2px; }
 .glance.tight .tally .chip.waits.some { padding-inline: var(--sp-s); }
@@ -612,27 +614,15 @@ body:has(.side[data-wait-tone="quiet"]) tower-rail [data-rail-entry="floors"] .r
 .floor-menu [role="menuitem"].on:is(:hover, :focus-visible) .check { display: none; }
 .floor-menu [role="menuitem"].on:is(:hover, :focus-visible) .uncheck { display: grid; }
 
-/* A worker's Resume and Let go, while its card is pointed at: a small floating toolbar in the top row's right end, in
-   place of its status and time, Resume filled as the way on, Let go quiet beside it. A worker gone home keeps a face
-   while pointed at, so the lift reads as a card. */
-.floors .sess:not(.sel):is(:hover, :focus-within) .act.resumes { inset: 3px var(--sp-xs) auto auto; display: flex; gap: 2px; margin: 0; padding: 2px;
-  border-radius: var(--radius); background: var(--panel); box-shadow: var(--card-lift); z-index: 2; }
-.floors .sess .act.resumes :is(button, .held) { display: inline-flex; align-items: center; gap: 4px; min-height: 24px; padding: 0 var(--sp-m); border: 0;
-  border-radius: 5px; background: transparent; color: var(--muted); font: 500 var(--fs-xs)/1 var(--ui); text-transform: capitalize; box-shadow: none; }
-.floors .sess .act.resumes :is(button, .held) .icon { width: 12px; height: 12px; }
-.floors .sess .act.resumes > :first-child { background: var(--accent); color: var(--on-offered); }
-.floors .sess .act.resumes > button:first-child:hover { background: color-mix(in oklab, var(--accent) 86%, #000); }
-.floors .sess .act.resumes > button:not(:first-child):hover { background: color-mix(in oklab, var(--ink) 8%, transparent); color: var(--ink); }
-.floors .sess:not(.sel):is(:hover, :focus-within):has(.act.resumes) > .top :is(.st, .ago) { visibility: hidden; }
+/* A worker gone home keeps a face while pointed at, so the lift reads as a card. */
 .floors .sess.gone:is(:hover, :focus-within) { background: var(--card-hover); opacity: 1; }
 /* The card's ⋯, the page's menu button at the top row's end: a quiet glyph, shown while the card is pointed at, holds
    focus or has its menu open. It takes no height, centred on the row, so the row is as tall as it was without it.
-   While Resume and Let go float, the ⋯ is their last button: the toolbar steps in to the ⋯'s edge, leaves room at its
-   end past a hairline, and the ⋯ sits in that room above it, so the menu is never under the toolbar. */
+   A stopped worker's Resume, which the page shows beside the ⋯ while the card is pointed at, is drawn as the ⋯ is, and
+   takes no height either: a row that grew for it would push every card below down. */
 .floors .sess .top tower-menu-button { flex: none; display: flex; align-items: center; height: 0; }
-.floors .sess:has(.top tower-menu-button):not(.sel):is(:hover, :focus-within) .act.resumes { right: calc(var(--sp-m) - 2px); padding-right: calc(var(--control) + 7px); }
-.floors .sess:has(.top tower-menu-button) .act.resumes::after { content: ''; position: absolute; top: 6px; bottom: 6px; right: calc(var(--control) + 4px); width: 1px; background: var(--line); }
-.floors .sess:has(.top tower-menu-button):not(.sel):is(:hover, :focus-within):has(.act.resumes) .top tower-menu-button { position: absolute; top: calc(3px + 2px); right: var(--sp-m); height: auto; z-index: 3; }
+.floors .sess .top .resume { margin-block: calc(var(--control) / -2); border-radius: 5px; color: var(--muted); }
+.floors .sess .top .resume:is(:hover, :focus-visible) { color: var(--ink); }
 } /* tower.page */
 @layer tower.elements {
 /* The ⋯'s own button, which the page styles among its shared elements. */
