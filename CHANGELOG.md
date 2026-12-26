@@ -6,6 +6,17 @@ fixes or polishes what is there.
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-26
+
+### Changed
+- Lobby now runs the tower's page as of v2.104.0 (commit 510d481d), so it needs a tower at API 2.184 or newer within
+  2.x (v2.102.0 and later). On an older tower the tower refuses it and `tower extensions` says why; Lobby 0.13.0 still
+  runs there.
+- A worker's Brief is a stream of messages, as Messages draws them, in place of Lobby's bubbles: who wrote, when, and
+  the words under it. **Everything** or **Messages**, at its top, picks whether it shows the tool calls too.
+- On fliptaboada/the-tower, a web link clicked in a worker's terminal still opens as the worker's web page, but its tab
+  in the worker's row is now the tower's to draw, not Lobby's.
+
 ## [0.13.0] - 2026-12-22
 
 ### Changed
@@ -291,7 +302,8 @@ fixes or polishes what is there.
 - Lobby's version at the foot of the sidebar, which copies a line for a bug report.
 - The MIT license.
 
-[Unreleased]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.13.0...HEAD
+[Unreleased]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.14.0...HEAD
+[0.14.0]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.12.1...v0.13.0
 [0.12.1]: https://github.com/fliptaboada/tower-renderer-lobby/releases/tag/v0.12.1
 [0.10.0]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.9.0...v0.10.0
