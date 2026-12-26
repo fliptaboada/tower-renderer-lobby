@@ -655,22 +655,7 @@ body:has(.side[data-wait-tone="quiet"]) tower-rail [data-rail-entry="floors"] .r
 .main [data-view="tower/card"] .ask .lobby-gist { display: block; overflow: hidden; color: var(--muted); font-size: var(--fs-s); white-space: nowrap; text-overflow: ellipsis; }
 .main [data-view="tower/card"] .ask button { min-height: 28px; border-radius: var(--radius-s); }
 
-/* The Brief: a conversation, not a log. Borderless bubbles, yours tinted in the accent at the right, the agent's on a
-   soft plate at the left at a reading measure; their labels quiet, their copy buttons only while pointed at; each
-   conversation opened by a centred rule. */
-.main .brief-view .bubble { border: 0; padding: var(--sp-m) var(--sp-l) var(--sp-m); border-radius: 14px; }
-.main .brief-view .bubble.you { max-width: min(72%, 680px); background: color-mix(in oklab, var(--accent) 13%, var(--panel)); border-bottom-right-radius: 4px; }
-.main .brief-view .bubble.agent { justify-self: start; max-width: min(100%, 84ch); background: var(--panel-2); border-bottom-left-radius: 4px; }
-.main .brief-view .bubble.peer { border: 1px dashed var(--line-strong); }
-.main .brief-view .bubble.sent { border: 1px dashed var(--line); }
-.main .brief-view .bubble.step { padding: var(--sp-2xs) 0; background: none; }
-.main .brief-view .bubble > header { font: 600 var(--fs-xs)/1.3 var(--ui); letter-spacing: .02em; color: var(--faint); }
-.main .brief-view .bubble > header .acts { opacity: 0; transition: opacity .12s ease-out; }
-.main .brief-view .bubble:is(:hover, :focus-within) > header .acts { opacity: 1; }
-.main .brief-view .bubble > header button { border: 0; border-radius: var(--radius-s); background: color-mix(in oklab, var(--ink) 6%, transparent); font-weight: 500; }
-.main .brief-view .brief-conv > h4 { display: flex; align-items: center; gap: var(--sp-m); color: var(--faint); font: 500 var(--fs-xs)/1 var(--ui); letter-spacing: 0; text-transform: none; }
-.main .brief-view .brief-conv > h4::before, .main .brief-view .brief-conv > h4::after { content: ''; flex: 1; border-top: 1px solid var(--line); }
-.main .brief-view .brief-conv + .brief-conv { border-top: 0; }
+/* The Brief: the tower draws it as message rows; its toolbar's choices are Lobby's segments. */
 .main .brief-view .brief-bar .seg { padding: 2px; border-radius: var(--radius-s); background: color-mix(in oklab, var(--ink) 7%, transparent); }
 .main .brief-view .brief-bar .seg button { border: 0; border-radius: 5px; font-weight: 500; }
 .main .brief-view .brief-bar .seg button.on { box-shadow: var(--card-shadow); }
