@@ -1,9 +1,18 @@
+import * as boardLib from '/lib/board.js'
 import { findCard } from '/lib/board.js'
 import { offeredIn, overflowOf, pickView, placedEntries, sectionViews } from '/lib/layout.js'
 import { domId } from '/lib/morph.js'
 import { mountTermView, sessionIo, SHELL_SCROLLBACK, shellIo } from '/lib/terminal.js'
 import { ICON, tabRegions, viewDialog, viewHost } from '/lib/view.js'
 import { esc } from '/lib/words.js'
+
+// Lobby's port of fliptaboada/the-tower's ac6cd876 and 59494625: a web link clicked in a worker's terminal opens as the
+// worker's web page. `/lib/browser-tab.js` and `webSubject` are that fork's; on a tower without them a link opens a
+// browser tab, as before. The tab each page gets in the worker's row is the tower's to draw (`tabRegions`).
+/** @type {typeof import('/lib/browser-tab.js') | null} */
+const browserTab = await import('/lib/browser-tab.js').catch(() => null)
+/** @type {typeof import('/lib/board.js').webSubject | undefined} */
+const webSubject = /** @type {any} */ (boardLib).webSubject
 
 /**
  * @import { Board, Subject } from '/lib/board.js'
@@ -92,6 +101,24 @@ export function regions(deps) {
     return { ...handle, close: () => (terminals.delete(handle), handle.close()) }
   }
 
+  /** Tower.app's browser, when the page runs in it on a tower that has worker web pages. */
+  const native = browserTab && webSubject ? browserTab.browserBridge() : undefined
+
+  /**
+   * A web link clicked in worker `id`'s terminal, in Tower.app: the app's tab held for the page, then the page shown.
+   * @param {string} id @param {string} url
+   */
+  const openWeb = async (id, url) => {
+    const card = findCard(board(), id)
+    if (!card || !native || !browserTab || !webSubject) return
+    const subject = webSubject({ card: id, project: card.project, url })
+    await browserTab.claimTab(native, subject.key, url)
+    commandKit.display(subject)
+  }
+
+  /** A web link ⌘-clicked in a worker's terminal, in Tower.app: the default browser, outside the app. @param {string} url */
+  const openOutside = async (url) => void (await native?.postMessage({ t: 'outside', url }))
+
   /** @param {HTMLElement} host @param {`terminal/${string}` | `shell/${string}` | `job/${string}`} path @returns {TermViewHandle} */
   const terminal = (host, path) => {
     if (path.startsWith('job/')) return jobTerminal(host, path.slice('job/'.length))
@@ -100,6 +127,8 @@ export function regions(deps) {
     host.classList.toggle('claude-term', !shell)
     const handle = mountTermView(host, { Terminal, FitAddon: FitAddon.FitAddon, WebLinksAddon: WebLinksAddon.WebLinksAddon, UnicodeGraphemesAddon: UnicodeGraphemesAddon.UnicodeGraphemesAddon }, {
       ...(shell ? shellIo(tower, id, () => /** @type {string} */ (board().shells.find((sh) => sh.id === id)?.cwd)) : sessionIo(tower, id, () => /** @type {string} */ (findCard(board(), id)?.cwd))),
+      // A tower before fliptaboada/the-tower#46 passes no click: there every link opens the web page.
+      ...(!shell && native && { link: (/** @type {string} */ url, /** @type {MouseEvent | undefined} */ click) => void (click?.metaKey ? openOutside(url) : openWeb(id, url)).catch((err) => commandKit.toast(err.message)) }),
       font: termFont,
       keymap: () => board().keys,
       run,
