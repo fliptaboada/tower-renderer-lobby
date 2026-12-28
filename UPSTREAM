@@ -8,6 +8,6 @@
 # so there a link opens a browser tab as before. The other half, 69b9ea6c (each page a tab of its own), has no place in
 # the page since API 2.184: the tower's library draws the worker's tabs (src/shared/tab-regions.ts), so the fork's tower
 # has to list the pages there. A newer upstream that has them replaces the port.
-commit=510d481d3eac6a8e43318c679737545743ec9604
-tag=v2.104.0
-api=2.186
+commit=79c99493f41e3310bcb6615a88ca396f63bcadd7
+tag=v2.106.0-20-g79c99493
+api=2.189

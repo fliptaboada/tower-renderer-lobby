@@ -6,16 +6,21 @@ fixes or polishes what is there.
 
 ## [Unreleased]
 
-## [0.14.0] - 2026-12-26
+## [0.14.0] - 2026-12-28
 
 ### Changed
-- Lobby now runs the tower's page as of v2.104.0 (commit 510d481d), so it needs a tower at API 2.184 or newer within
-  2.x (v2.102.0 and later). On an older tower the tower refuses it and `tower extensions` says why; Lobby 0.13.0 still
+- Lobby now runs the tower's page as of v2.106.0 (commit 79c99493), so it needs a tower at API 2.188 or newer within
+  2.x (v2.106.0 and later). On an older tower the tower refuses it and `tower extensions` says why; Lobby 0.13.0 still
   runs there.
 - A worker's Brief is a stream of messages, as Messages draws them, in place of Lobby's bubbles: who wrote, when, and
   the words under it. **Everything** or **Messages**, at its top, picks whether it shows the tool calls too.
 - On fliptaboada/the-tower, a web link clicked in a worker's terminal still opens as the worker's web page, but its tab
   in the worker's row is now the tower's to draw, not Lobby's.
+- A new shell offers the open worker's directory first, and the dock says which key opens one there.
+- The command palette lists what the open worker showed.
+- A right-click on a kept item, or on a collection, opens its menu.
+- Opening a past worker's link says which worker is being looked up, and an edit of the page's layout in the config
+  shows without a reload.
 
 ## [0.13.0] - 2026-12-22
 

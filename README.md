@@ -25,7 +25,7 @@ extensions: only the page you look at changes. Inspired by Arc's window, Things'
 
 ## Install
 
-Lobby needs a tower at API 2.184 or newer within 2.x (v2.102.0 and later), and works from any folder outside the
+Lobby needs a tower at API 2.188 or newer within 2.x (v2.106.0 and later), and works from any folder outside the
 tower's checkout.
 
 ```sh
@@ -48,7 +48,7 @@ update, below). To set the inbox for every browser until a viewer picks in Setti
 
 Check the config with `tower config check`, and open `http://127.0.0.1:<your tower's port>/r/lobby/`. To make it the
 page `/` opens (and Tower.app shows), add `"renderer": "lobby"` too. If the extension doesn't show up, `tower
-extensions` says why: on a tower older than 2.184 it asks for `tower update`.
+extensions` says why: on a tower older than 2.188 it asks for `tower update`.
 
 ## Update
 
@@ -109,7 +109,7 @@ Lobby is two files over a copy of the stock page, and touches nothing in the tow
 
 It builds on the page's element ids and classes, which are not a contract between tower versions: that is why Lobby
 carries the page it was checked with, instead of copying each tower's own. To check Lobby on another page, give
-`sync.sh` its checkout: `./sync.sh ~/code/the-tower`. Last checked with the tower at v2.104.0 (API 2.186), at its commit 510d481d.
+`sync.sh` its checkout: `./sync.sh ~/code/the-tower`. Last checked with the tower at v2.106.0-20-g79c99493 (API 2.189), at its commit 79c99493.
 
 ## Recording the demo
 
