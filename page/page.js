@@ -18,12 +18,13 @@ import '/lib-ui/popover.js'
 import '/lib-ui/collapsible.js'
 import '/lib-ui/choice.js'
 import '/lib-ui/rail.js'
+import { followViewport } from '/lib-ui/viewport.js'
 import { loadTerminalFont } from '/lib/terminal.js'
 import { sendHome as sendWorkerHome, contributionRegions, contributionsCss, tabRegionsCss, pinsForLines, FIT_MARGIN, gapBeside, isDrawn, lineWidth, ICON, passageKey, pressOf, componentsLayer, rendererLayer, copyTelling, deleteAsk, fileButtonsHtml, fileCall, itemPath, itemsCss, keptTitles, morphPanel, panelsCss, pressing, pressingAs, traysInOrder, writeSince } from '/lib/view.js'
 import { readViewer, seenMarker, seenOf, VIEWER_KEYS } from '/lib/viewer.js'
 import { esc, plural } from '/lib/words.js'
 import { domId } from '/lib/morph.js'
-import { SUBJECT_MENU, subjectAreaHtml, subjectMenuHtml } from '/lib/elements.js'
+import { SUBJECT_MENU, subjectAreaHtml, subjectButtonHtml, subjectMenuHtml } from '/lib/elements.js'
 import { subjectMenus, menuPins } from '/lib/palette.js'
 import { HOME, SKYLINE, cardIdOf, floorOfView, hashOf, isHome, located, mainClass, mainViewOf, sameRoom, viewOf } from './view.js'
 import { regions } from './regions.js'
@@ -62,6 +63,19 @@ import { asksHtml } from './added.js'
  * @typedef {NonNullable<Beside['first']>[number]} AsideGroup
  * @import { MainView } from './view.js'
  */
+
+/**
+ * A dialog drawn as the whole screen of a narrow window (a phone, an iPad's split) keeps its foot above the keyboard:
+ * the page follows the viewport while it is that narrow, the only width that reads it.
+ */
+const narrow = matchMedia('(max-width: 639px)')
+let unfollow = () => {}
+const followWhileNarrow = () => {
+  unfollow()
+  unfollow = narrow.matches ? followViewport(document.documentElement) : () => {}
+}
+narrow.addEventListener('change', followWhileNarrow)
+followWhileNarrow()
 
 document.head.append(Object.assign(document.createElement('style'), { textContent: componentsLayer(contributionsCss + panelsCss + settingsCss + itemsCss + briefCss + markdownCss + toastsCss) + rendererLayer(tabRegionsCss) }))
 watchTips(document)
@@ -594,9 +608,10 @@ const screensOf = (ids) =>
 
 document.body.insertAdjacentHTML('beforeend', subjectMenuHtml())
 const subjectMenu = subjectMenus(/** @type {HTMLElement & { items: unknown }} */ (document.getElementById(SUBJECT_MENU)), {
-  board, opened: openedViews, origins, display, pick: doPick, beside: menuBeside, pin: pinIn, screen: screenIn,
+  board, opened: openedViews, origins, display, pick: doPick, beside: menuBeside, pin: pinIn, screen: screenIn, held: (key) => bus.at(key),
   pane: (id, view) => goTo({ view: WORKER, subject: `card:${id}`, pane: { view } }),
   file: (does) => void told(tower.run([does.verb, { path: does.path }])),
+  copy: (does) => void copyTelling(does.text, 'the message as Markdown', toast),
   unkeep: async (does, press) => {
     const c = floorOf(does.project)?.collections.find((d) => d.id === does.collection)
     const item = c?.items.find((i) => i.id === does.id)
@@ -972,7 +987,7 @@ const mainRegion = regions({
   kit: KIT,
   termFont,
   run,
-  commandKit: { ...commandKit, displays, go: (location) => void goTo(location), href: (to) => ('view' in to ? hashOf({ t: 'view', location: to }, board()) || '#' : linkHash(to)), location: () => viewing('view')?.location, spawn: (on, open) => spawnFor(on, open), menuArea: subjectAreaHtml },
+  commandKit: { ...commandKit, displays, go: (location) => void goTo(location), href: (to) => ('view' in to ? hashOf({ t: 'view', location: to }, board()) || '#' : linkHash(to)), location: () => viewing('view')?.location, spawn: (on, open) => spawnFor(on, open), menuArea: subjectAreaHtml, menuButton: subjectButtonHtml },
   tower: viewTower,
   contributions: fills.contributions,
   subjectOf,
