@@ -163,7 +163,7 @@ body { background: var(--wall); letter-spacing: -.003em; }
 .eyebrow { font: 600 var(--fs-xs)/1 var(--ui); letter-spacing: .02em; text-transform: none; color: var(--faint); }
 dialog h2 { font: 700 var(--fs-xl)/1.2 var(--display); text-transform: none; letter-spacing: -.01em; }
 .sign .name { font: 600 var(--fs-m)/1.35 var(--display); text-transform: none; letter-spacing: 0; }
-.sess .call, .away .call, .past .call { font-family: var(--ui); font-weight: 600; letter-spacing: 0; }
+.sess :is(.call, .head-title), .away .call, .past .call { font-family: var(--ui); font-weight: 600; letter-spacing: 0; }
 } /* tower.page */
 @layer tower.design {
 button { font-weight: 500; }
@@ -310,7 +310,10 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
 .floors .sess:active { box-shadow: var(--card-shadow); transition-duration: .06s; }
 .sess.gone { background: transparent; box-shadow: none; }
 .sess.waits, .sess.waits.needs { background: color-mix(in oklab, var(--c) 12%, var(--panel)); border-color: transparent; }
-.sess.sel, .floors .sess.sel { background: var(--accent-wash); border-color: transparent; box-shadow: 0 0 0 1px color-mix(in oklab, var(--accent) 45%, transparent); }
+.sess.sel, .floors .sess.sel { --hue-under: var(--accent-wash); background: var(--accent-wash); border-color: transparent; box-shadow: 0 0 0 1px color-mix(in oklab, var(--accent) 45%, transparent); }
+/* While an extension washes cards in a colour, the page gives the ones that need you a 2px border and takes the extra
+   pixel from its own padding: here from Lobby's, so the card keeps its size. */
+.hue-washing .sess.waits.needs { padding: calc(var(--sp-s) - 1px) calc(var(--sp-m) - 1px); }
 .sess .top { gap: var(--sp-s); }
 .sess .lamp { width: 8px; height: 8px; }
 .sess .call { flex: none; font-size: var(--fs-m); white-space: nowrap; }
@@ -427,7 +430,13 @@ dialog.palette { margin-top: 16vh; border-radius: 14px; }
 .main [data-view="tower/card"] .bar-sub { color: var(--faint); font-size: var(--fs-xs); }
 .main [data-view] .call { font-family: var(--ui); font-weight: 600; letter-spacing: 0; }
 .main [data-view] .bar-info .call, .main [data-view] .ask .call { font: 700 var(--fs-xl)/1 var(--display); letter-spacing: -.01em; }
+/* A worker with a title is headed by it, its callsign a small name under it. */
+.main [data-view="tower/card"] .head-title { font: 700 var(--fs-xl)/1.2 var(--display); letter-spacing: -.01em; }
+.main [data-view="tower/card"].titled .bar-info .call { font: 600 var(--fs-s)/1 var(--ui); letter-spacing: 0; }
 .main [data-view] .bar-actions button:not(.icon-btn) { min-height: 26px; padding: 0 var(--sp-m); font-size: var(--fs-s); }
+/* Let go and Send home are icons among the others: no box, no word's padding. */
+.main [data-view="tower/card"] .bar-actions .verb:not(.primary) { padding: 0; border-color: transparent; background: transparent; }
+.main [data-view="tower/card"] .bar-actions .verb:not(.primary):hover { background: color-mix(in oklab, var(--ink) 8%, transparent); }
 .main [data-view] .bar-line { margin-top: var(--sp-s); }
 
 /* Tabs: quiet words, the open one on a soft plate, as a toolbar's segmented control draws it. */
@@ -467,11 +476,7 @@ dialog.palette { margin-top: 16vh; border-radius: 14px; }
 :is(.settings-pop, #settings) .settings :is(input, select) { border: 1px solid var(--line); border-radius: var(--radius-s); background: var(--panel); }
 :is(.settings-pop, #settings) .settings :is(input, select):focus-visible { outline: 3px solid color-mix(in oklab, var(--accent) 35%, transparent); outline-offset: 0; border-color: var(--accent); }
 
-/* Floor signs outside the sidebar (the new worker's form, the shell picker) match the sidebar's: a small mark. */
-.spawn-form header .sign { padding: var(--sp-2xs) var(--sp-s); background: transparent; border: 0; box-shadow: none; color: var(--ink); }
-.spawn-form header .sign .num { min-width: 18px; min-height: 18px; padding: 0 3px; border-radius: 5px; font: 700 10px/1 var(--ui); }
-.spawn-form header .sign .name { font: 600 var(--fs-m)/1.35 var(--ui); text-transform: none; letter-spacing: 0; }
-.spawn-form header { padding: var(--sp-l) var(--sp-xl); }
+/* The new worker's form and the shell picker. */
 .spawn-form :is(input, textarea, select) { border-radius: var(--radius-s); }
 .spawn-form :is(input, textarea, select):focus-visible { outline: 3px solid color-mix(in oklab, var(--accent) 35%, transparent); outline-offset: 0; border-color: var(--accent); }
 .shell-pick .pick-floor { box-shadow: none; color: var(--faint); font-size: var(--fs-xs); font-weight: 600; }
