@@ -29,6 +29,7 @@ fixes or polishes what is there.
 - A right-click on a kept item, or on a collection, opens its menu. A document has one too, from the ⋯ beside its name,
   and so does each message in Messages, with Copy as Markdown.
 - In a narrow window, a dialog that fills the screen keeps its foot above the on-screen keyboard.
+- Settings → Layout picks the tab a worker opens on: Terminal, Brief or the last one used.
 - An extension can colour a worker, as a small square before its title or a wash over its card.
 - Opening a past worker's link says which worker is being looked up, and an edit of the page's layout in the config
   shows without a reload.
