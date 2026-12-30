@@ -9,9 +9,9 @@ extensions: only the page you look at changes. Inspired by Arc's window, Things'
 
 ## What it changes
 
-- **Waiting on you**: one inbox at the top of the sidebar, every worker that needs you or finished, on any floor,
-  the longest wait first. It keeps to about four rows and scrolls the rest, and its head folds it to its count.
-  Settings (the gear) has **Inbox: Open, Folded or Off**; Off gives the count back to the glance row's pill.
+- **Waiting on you**: one inbox at the top of the sidebar, every worker that needs you or has an answer you haven't
+  seen, on any floor, the longest wait first. It keeps to about four rows and scrolls the rest, and its head folds it
+  to its count. Settings (the gear) has **Inbox: Open, Folded or Off**; Off gives the count back to the glance row's pill.
 - **Quiet floors**: floors read as signs, workers as soft cards, and a crew as a tree with clear lines.
 - **One ⋯ menu per floor** (or a right-click on its name): kept items, archive, worktrees, Tidy, the shelf
   and repos in one place. What is open is ticked; picking it again closes it.
@@ -25,7 +25,7 @@ extensions: only the page you look at changes. Inspired by Arc's window, Things'
 
 ## Install
 
-Lobby needs a tower at API 2.191 or newer within 2.x (v2.109.0 and later), and works from any folder outside the
+Lobby needs a tower at API 2.195 or newer within 2.x (v2.113.0 and later), and works from any folder outside the
 tower's checkout.
 
 ```sh
@@ -48,7 +48,7 @@ update, below). To set the inbox for every browser until a viewer picks in Setti
 
 Check the config with `tower config check`, and open `http://127.0.0.1:<your tower's port>/r/lobby/`. To make it the
 page `/` opens (and Tower.app shows), add `"renderer": "lobby"` too. If the extension doesn't show up, `tower
-extensions` says why: on a tower older than 2.191 it asks for `tower update`.
+extensions` says why: on a tower older than 2.195 it asks for `tower update`.
 
 ## Update
 
@@ -109,7 +109,7 @@ Lobby is two files over a copy of the stock page, and touches nothing in the tow
 
 It builds on the page's element ids and classes, which are not a contract between tower versions: that is why Lobby
 carries the page it was checked with, instead of copying each tower's own. To check Lobby on another page, give
-`sync.sh` its checkout: `./sync.sh ~/code/the-tower`. Last checked with the tower at v2.109.0-15-g254a8254 (API 2.192), at its commit 254a8254.
+`sync.sh` its checkout: `./sync.sh ~/code/the-tower`. Last checked with the tower at v2.115.0-10-gb50880c3d (API 2.197), at its commit b50880c3.
 
 ## Recording the demo
 

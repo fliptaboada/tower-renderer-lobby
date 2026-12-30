@@ -6,12 +6,20 @@ fixes or polishes what is there.
 
 ## [Unreleased]
 
-## [0.14.0] - 2026-12-29
+## [0.14.0] - 2026-12-30
 
 ### Changed
-- Lobby now runs the tower's page as of v2.109.0 (commit 254a8254), so it needs a tower at API 2.191 or newer within
-  2.x (v2.109.0 and later). On an older tower the tower refuses it and `tower extensions` says why; Lobby 0.13.0 still
+- Lobby now runs the tower's page as of v2.115.0 (commit b50880c3), so it needs a tower at API 2.195 or newer within
+  2.x (v2.113.0 and later). On an older tower the tower refuses it and `tower extensions` says why; Lobby 0.13.0 still
   runs there.
+- A worker is headed by its title, on its card and in its header, with its callsign small under it: the title an
+  extension or you set, else the first line of its first prompt.
+- The inbox follows the tower's own list of what you dismissed and saw, so it is the same on every device. A finished
+  worker leaves it once you open that worker, anywhere.
+- **Snooze**, beside a worker's status, keeps its answers out of the inbox for an hour, for three, until tomorrow
+  morning or until it needs you. Pressing it again wakes the worker.
+- The new worker's form is a prompt box with a button for each choice under it: floor, worktree, model, callsign.
+- A working worker's ⋯ menu can stop its turn, and the buttons in a worker's header are icons (from v2.115.0).
 - A worker's Brief is a stream of messages, as Messages draws them, in place of Lobby's bubbles: who wrote, when, and
   the words under it. **Everything** or **Messages**, at its top, picks whether it shows the tool calls too.
 - On fliptaboada/the-tower, a web link clicked in a worker's terminal still opens as the worker's web page, but its tab
@@ -21,6 +29,7 @@ fixes or polishes what is there.
 - A right-click on a kept item, or on a collection, opens its menu. A document has one too, from the ⋯ beside its name,
   and so does each message in Messages, with Copy as Markdown.
 - In a narrow window, a dialog that fills the screen keeps its foot above the on-screen keyboard.
+- An extension can colour a worker, as a small square before its title or a wash over its card.
 - Opening a past worker's link says which worker is being looked up, and an edit of the page's layout in the config
   shows without a reload.
 
