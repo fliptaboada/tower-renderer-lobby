@@ -2,9 +2,8 @@
 // is the viewer's choice for the inbox (Open, Folded or Off), in `tower.store`.
 import { copyText, ICON, withIcons } from '/lib/view.js'
 import { choice, section } from '/lib/settings.js'
-import { addedTidyOf, branchLine, gistLine, lampOf, loudest, pairLineOf, statusName, tidyLine, tidyRows, WAITING_NAME } from '/lib/cards.js'
+import { addedTidyOf, branchLine, dismissedOn, gistLine, heededWaits, lampOf, loudest, pairLineOf, statusName, tidyLine, tidyRows, WAITING_NAME } from '/lib/cards.js'
 import { locationOf } from '/lib/layout.js'
-import { DISMISSED_KEY } from '/lib/viewer.js'
 import { esc, modelName } from '/lib/words.js'
 
 // The frame. This module loads before the page's (sync.sh links it ahead of page.js), so it regroups the stock frame
@@ -222,14 +221,6 @@ new MutationObserver((changes) => changes.some((m) => !inTerminal(m)) && queue()
 // they are clicked, so nothing here calls a verb or keeps state of its own.
 const side = /** @type {HTMLElement} */ (document.querySelector('.side'))
 const floors = /** @type {HTMLElement} */ (document.getElementById('floors'))
-/** @type {Set<string>} */
-let dismissed = new Set()
-const readDismissed = async () => {
-  const kept = await window.tower.store.get(DISMISSED_KEY)
-  dismissed = new Set(Array.isArray(kept) ? kept : [])
-  drawInbox()
-}
-window.tower.store.on((key) => key === DISMISSED_KEY && void readDismissed())
 
 const el = (/** @type {string} */ tag, /** @type {string} */ className = '', /** @type {string} */ text = '') => Object.assign(document.createElement(tag), { className, textContent: text })
 const icon = (/** @type {string} */ name) => {
@@ -253,7 +244,8 @@ const floorEl = (floor) => /** @type {HTMLElement | null} */ (floors.querySelect
 // The inbox: every worker waiting on you, on any floor, the longest wait first, with what it said and for how long.
 // Waiting covers more than a question: a worker that finished its turn waits on you too, so the inbox is named as
 // the page names it, "Waiting on you", its count in the colour of the loudest wait and each row's state beside it.
-// A row opens the worker; its × dismisses the wait for this viewer, as the page's own dismiss does.
+// A row opens the worker; its × dismisses the wait, as the page's own dismiss does. What is dismissed, seen or snoozed
+// is the board's (from API 2.194), the same on every device, so the rows are the waits the library says you still heed.
 //
 // However many wait, the inbox keeps to a few rows' height and scrolls the rest, so the floors keep their room. Its
 // head folds it to the count alone. Whether it shows at all is the viewer's, in the settings popover (Open, Folded or
@@ -304,7 +296,7 @@ const drawInbox = () => {
   if (!board) return
   const mode = inboxMode()
   const cards = new Map(board.floors.flatMap((f) => f.cards.map((c) => [c.id, { card: c, floor: f }])))
-  const waits = mode === 'off' ? [] : board.waiting.filter((w) => !dismissed.has(w.key) && cards.has(w.id)).sort((a, b) => a.since - b.since)
+  const waits = mode === 'off' ? [] : heededWaits(board, { dismissed: dismissedOn(board) }).filter((w) => cards.has(w.id)).sort((a, b) => a.since - b.since)
   const isSel = (/** @type {string} */ id) => location.hash.slice(1).split('/')[0] === id || location.hash.includes(encodeURIComponent(`card:${id}`))
   const shape = JSON.stringify([mode, waits.map((w) => {
     const { card, floor } = /** @type {{ card: import('/lib/board.js').Card, floor: import('/lib/board.js').Floor }} */ (cards.get(w.id))
@@ -677,7 +669,6 @@ floors.addEventListener('contextmenu', (e) => {
   if (wasOpenFor === more) return void ((wasOpenFor = null), menu.hidePopover())
   open((sign.parentElement?.getAttribute('data-hold') ?? '').replace(/^floor:/, ''), more, { x: e.clientX, y: e.clientY })
 }, true)
-void readDismissed()
 
 // The extensions' tabs, from the brand's grid icon. With one tab (Artifacts today) the icon is that tab: it opens its
 // view, lit while it is open, and a second press closes it. With more, it opens a menu of them, the open one ticked,
