@@ -478,7 +478,8 @@ dialog.palette { margin-top: 16vh; border-radius: 14px; }
 
 /* The new worker's form and the shell picker. */
 .spawn-form :is(input, textarea, select) { border-radius: var(--radius-s); }
-.spawn-form :is(input, textarea, select):focus-visible { outline: 3px solid color-mix(in oklab, var(--accent) 35%, transparent); outline-offset: 0; border-color: var(--accent); }
+/* The prompt's own box, a <tower-composer>, already takes the accent while it is written in. */
+.spawn-form :is(input, textarea, select):not(tower-composer *):focus-visible { outline: 3px solid color-mix(in oklab, var(--accent) 35%, transparent); outline-offset: 0; border-color: var(--accent); }
 .shell-pick .pick-floor { box-shadow: none; color: var(--faint); font-size: var(--fs-xs); font-weight: 600; }
 .shell-pick .pick-floor::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: var(--sp-s); border-radius: 50%; background: var(--p, var(--deco)); }
 .shell-pick button { border-radius: var(--radius-s); }
@@ -762,7 +763,7 @@ body:has(.side.on-stats) .main .stats-side { display: block; flex: 1; min-height
   border-radius: var(--radius); box-shadow: var(--shadow-pop); opacity: .97; }
 .lobby-ghost .sess { margin: 0; background: var(--panel); box-shadow: none; outline: 0; }
 .lobby-ghost .sess.sel { background: var(--accent-wash); }
-.lobby-ghost .crew-grip, .lobby-ghost .act { display: none; }
+.lobby-ghost :is(.crew-grip, .act, tower-menu-button) { display: none; }
 @media (prefers-reduced-motion: reduce) { .lobby-ghost { rotate: none; scale: none; } }
 :root[data-motion='reduce'] .lobby-ghost { rotate: none; scale: none; }
 body:has(.lobby-ghost), body:has(.lobby-ghost) * { cursor: grabbing !important; }

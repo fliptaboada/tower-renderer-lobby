@@ -752,7 +752,7 @@ const followGhost = (/** @type {PointerEvent} */ e) => ghost && (ghost.style.tra
 const escGhost = (/** @type {KeyboardEvent} */ e) => e.key === 'Escape' && endGhost()
 floors.addEventListener('pointerdown', (e) => {
   const grip = /** @type {Element} */ (e.target).closest?.('[data-crew-drag]')
-  const card = grip?.closest('.crew-group')?.querySelector(':scope > .sess')
+  const card = grip?.closest('.crew-group')?.querySelector(':scope > .crew-head > .sess')
   if (!card || e.button !== 0) return
   const r = card.getBoundingClientRect()
   grab = { left: r.left, dy: e.clientY - r.top }
