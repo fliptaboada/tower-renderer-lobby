@@ -6,11 +6,11 @@ fixes or polishes what is there.
 
 ## [Unreleased]
 
-## [0.14.0] - 2026-12-30
+## [0.14.0] - 2026-12-31
 
 ### Changed
-- Lobby now runs the tower's page as of v2.115.0 (commit b50880c3), so it needs a tower at API 2.195 or newer within
-  2.x (v2.113.0 and later). On an older tower the tower refuses it and `tower extensions` says why; Lobby 0.13.0 still
+- Lobby now runs the tower's page as of v2.126.0 (commit 614fd568), so it needs a tower at API 2.205 or newer within
+  2.x (v2.124.0 and later). On an older tower the tower refuses it and `tower extensions` says why; Lobby 0.13.0 still
   runs there.
 - A worker is headed by its title, on its card and in its header, with its callsign small under it: the title an
   extension or you set, else the first line of its first prompt.
@@ -19,7 +19,7 @@ fixes or polishes what is there.
 - **Snooze**, beside a worker's status, keeps its answers out of the inbox for an hour, for three, until tomorrow
   morning or until it needs you. Pressing it again wakes the worker.
 - The new worker's form is a prompt box with a button for each choice under it: floor, worktree, model, callsign.
-- A working worker's ⋯ menu can stop its turn, and the buttons in a worker's header are icons (from v2.115.0).
+- A working worker's ⋯ menu can stop its turn, and the buttons in a worker's header are icons.
 - A worker's Brief is a stream of messages, as Messages draws them, in place of Lobby's bubbles: who wrote, when, and
   the words under it. **Everything** or **Messages**, at its top, picks whether it shows the tool calls too.
 - On fliptaboada/the-tower, a web link clicked in a worker's terminal still opens as the worker's web page, but its tab
@@ -30,7 +30,12 @@ fixes or polishes what is there.
   and so does each message in Messages, with Copy as Markdown.
 - In a narrow window, a dialog that fills the screen keeps its foot above the on-screen keyboard.
 - Settings → Layout picks the tab a worker opens on: Terminal, Brief or the last one used.
-- An extension can colour a worker, as a small square before its title or a wash over its card.
+- An extension can colour a worker: its title, or a wash over its card.
+- Menus show an icon beside each action. In a worker's ⋯ menu, a pin at the end of a row keeps that action on the
+  worker's header or card. An action's hint shows beside the menu as you point at it; Settings → Layout → Menus puts the
+  hints under each row, or hides them.
+- An extension can add its own buttons beside Attach wherever you write: to a worker, in Messages, in a document's notes
+  and in the new worker's form.
 - Opening a past worker's link says which worker is being looked up, and an edit of the page's layout in the config
   shows without a reload.
 
