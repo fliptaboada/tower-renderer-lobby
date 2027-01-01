@@ -379,11 +379,18 @@ const drawInboxTab = () => {
   if (!tab) return
   const mode = inboxMode()
   const was = /** @type {HTMLElement | null} */ (tab.querySelector(':scope > .lobby-inbox-pref'))
-  if (was?.dataset.mode === mode) return
+  const above = tab.querySelector(':scope > [data-view="tower/settings-sections"]') ?? [...tab.children].find((c) => c !== was)
+  if (was?.dataset.mode === mode) {
+    // The region puts its own views back by position on every board update, which pushes the section to the end.
+    if (!above || was.previousElementSibling === above) return
+    const focused = was.contains(document.activeElement) ? /** @type {HTMLElement} */ (document.activeElement) : null
+    above.after(was)
+    return focused?.focus()
+  }
   const options = INBOX_MODES.map((m) => ({ value: m, label: INBOX_LABEL[m], tip: INBOX_MEANS[m], data: { 'lobby-inbox': m } }))
   const fresh = /** @type {HTMLElement} */ (document.createRange().createContextualFragment(`<div class="view-root lobby-inbox-pref" data-mode="${mode}">${section('Inbox', 'this browser', `<tower-choice label="inbox" value="${mode}" options="${esc(JSON.stringify(options))}" data-lobby-inbox="" data-owned="children"></tower-choice>`)}</div>`).firstElementChild)
   if (was) was.replaceWith(fresh)
-  else (tab.querySelector(':scope > [data-view="tower/settings-sections"]') ?? tab.firstElementChild)?.after(fresh)
+  else above?.after(fresh)
 }
 document.addEventListener('valuechange', (e) => {
   if (!/** @type {Element} */ (e.target).matches?.('tower-choice[data-lobby-inbox]')) return
