@@ -6,10 +6,10 @@ fixes or polishes what is there.
 
 ## [Unreleased]
 
-## [0.14.0] - 2026-12-31
+## [0.14.0] - 2027-01-01
 
 ### Changed
-- Lobby now runs the tower's page as of v2.126.0 (commit 614fd568), so it needs a tower at API 2.205 or newer within
+- Lobby now runs the tower's page as of v2.130.0 (commit 15a0203f), so it needs a tower at API 2.205 or newer within
   2.x (v2.124.0 and later). On an older tower the tower refuses it and `tower extensions` says why; Lobby 0.13.0 still
   runs there.
 - A worker is headed by its title, on its card and in its header, with its callsign small under it: the title an
@@ -36,8 +36,15 @@ fixes or polishes what is there.
   hints under each row, or hides them.
 - An extension can add its own buttons beside Attach wherever you write: to a worker, in Messages, in a document's notes
   and in the new worker's form.
+- On a tower from v2.130.0, a document's or a kept item's menu has **Open with**: the view its type opens in from then
+  on, in every page of the tower.
+- On a tower from v2.128.0, a worker's Reviews tab is a round of messages, with whether the work can land at its top.
 - Opening a past worker's link says which worker is being looked up, and an edit of the page's layout in the config
   shows without a reload.
+
+### Fixed
+- The Inbox choice in Settings → Layout stays under the sidebar's sections. It jumped to the end of the tab as soon as
+  a worker's state changed while Settings was open.
 
 ## [0.13.0] - 2026-12-22
 
