@@ -6,6 +6,46 @@ fixes or polishes what is there.
 
 ## [Unreleased]
 
+## [0.14.0] - 2027-01-02
+
+### Changed
+- Lobby now runs the tower's page as of v2.131.0 (commit 7a5c7bdd), so it needs a tower at API 2.205 or newer within
+  2.x (v2.124.0 and later). On an older tower the tower refuses it and `tower extensions` says why; Lobby 0.13.0 still
+  runs there.
+- A worker is headed by its title, on its card and in its header, with its callsign small under it: the title an
+  extension or you set, else the first line of its first prompt.
+- The inbox follows the tower's own list of what you dismissed and saw, so it is the same on every device. A finished
+  worker leaves it once you open that worker, anywhere.
+- **Snooze**, beside a worker's status, keeps its answers out of the inbox for an hour, for three, until tomorrow
+  morning or until it needs you. Pressing it again wakes the worker.
+- The new worker's form is a prompt box with a button for each choice under it: floor, worktree, model, callsign.
+- A working worker's ⋯ menu can stop its turn, and the buttons in a worker's header are icons.
+- A worker's Brief is a stream of messages, as Messages draws them, in place of Lobby's bubbles: who wrote, when, and
+  the words under it. **Everything** or **Messages**, at its top, picks whether it shows the tool calls too.
+- On fliptaboada/the-tower, a web link clicked in a worker's terminal still opens as the worker's web page, but its tab
+  in the worker's row is now the tower's to draw, not Lobby's.
+- A new shell offers the open worker's directory first, and the dock says which key opens one there.
+- The command palette lists what the open worker showed.
+- A right-click on a kept item, or on a collection, opens its menu. A document has one too, from the ⋯ beside its name,
+  and so does each message in Messages, with Copy as Markdown.
+- In a narrow window, a dialog that fills the screen keeps its foot above the on-screen keyboard.
+- Settings → Layout picks the tab a worker opens on: Terminal, Brief or the last one used.
+- An extension can colour a worker: its title, or a wash over its card.
+- Menus show an icon beside each action. In a worker's ⋯ menu, a pin at the end of a row keeps that action on the
+  worker's header or card. An action's hint shows beside the menu as you point at it; Settings → Layout → Menus puts the
+  hints under each row, or hides them.
+- An extension can add its own buttons beside Attach wherever you write: to a worker, in Messages, in a document's notes
+  and in the new worker's form.
+- On a tower from v2.130.0, a document's or a kept item's menu has **Open with**: the view its type opens in from then
+  on, in every page of the tower.
+- On a tower from v2.128.0, a worker's Reviews tab is a round of messages, with whether the work can land at its top.
+- Opening a past worker's link says which worker is being looked up, and an edit of the page's layout in the config
+  shows without a reload.
+
+### Fixed
+- The Inbox choice in Settings → Layout stays under the sidebar's sections. It jumped to the end of the tab as soon as
+  a worker's state changed while Settings was open.
+
 ## [0.13.0] - 2026-12-22
 
 ### Changed
@@ -291,7 +331,8 @@ fixes or polishes what is there.
 - Lobby's version at the foot of the sidebar, which copies a line for a bug report.
 - The MIT license.
 
-[Unreleased]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.13.0...HEAD
+[Unreleased]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.14.0...HEAD
+[0.14.0]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.12.1...v0.13.0
 [0.12.1]: https://github.com/fliptaboada/tower-renderer-lobby/releases/tag/v0.12.1
 [0.10.0]: https://github.com/fliptaboada/tower-renderer-lobby/compare/v0.9.0...v0.10.0

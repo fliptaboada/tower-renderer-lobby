@@ -163,7 +163,7 @@ body { background: var(--wall); letter-spacing: -.003em; }
 .eyebrow { font: 600 var(--fs-xs)/1 var(--ui); letter-spacing: .02em; text-transform: none; color: var(--faint); }
 dialog h2 { font: 700 var(--fs-xl)/1.2 var(--display); text-transform: none; letter-spacing: -.01em; }
 .sign .name { font: 600 var(--fs-m)/1.35 var(--display); text-transform: none; letter-spacing: 0; }
-.sess .call, .away .call, .past .call { font-family: var(--ui); font-weight: 600; letter-spacing: 0; }
+.sess :is(.call, .head-title), .away .call, .past .call { font-family: var(--ui); font-weight: 600; letter-spacing: 0; }
 } /* tower.page */
 @layer tower.design {
 button { font-weight: 500; }
@@ -310,7 +310,10 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
 .floors .sess:active { box-shadow: var(--card-shadow); transition-duration: .06s; }
 .sess.gone { background: transparent; box-shadow: none; }
 .sess.waits, .sess.waits.needs { background: color-mix(in oklab, var(--c) 12%, var(--panel)); border-color: transparent; }
-.sess.sel, .floors .sess.sel { background: var(--accent-wash); border-color: transparent; box-shadow: 0 0 0 1px color-mix(in oklab, var(--accent) 45%, transparent); }
+.sess.sel, .floors .sess.sel { --hue-under: var(--accent-wash); background: var(--accent-wash); border-color: transparent; box-shadow: 0 0 0 1px color-mix(in oklab, var(--accent) 45%, transparent); }
+/* While an extension washes cards in a colour, the page gives the ones that need you a 2px border and takes the extra
+   pixel from its own padding: here from Lobby's, so the card keeps its size. */
+.hue-washing .sess.waits.needs { padding: calc(var(--sp-s) - 1px) calc(var(--sp-m) - 1px); }
 .sess .top { gap: var(--sp-s); }
 .sess .lamp { width: 8px; height: 8px; }
 .sess .call { flex: none; font-size: var(--fs-m); white-space: nowrap; }
@@ -419,7 +422,7 @@ dialog.palette { margin-top: 16vh; border-radius: 14px; }
 .main [data-view="tower/extensions"] .extension-entry .head .lamp { width: 7px; height: 7px; }
 .main [data-view="tower/extensions"] .extension-entry .title { font-weight: 600; }
 .main [data-view="tower/extensions"] .extension-entry .ids { margin-left: calc(7px + var(--sp-m)); }
-.main [data-view="tower/extensions"] .extension-entry :is(.brief, .declared, .problems) { margin-left: calc(7px + var(--sp-m)); }
+.main [data-view="tower/extensions"] .extension-entry > :is(.brief, .declared, .problems, .extension-problems) { margin-left: calc(7px + var(--sp-m)); }
 
 /* A worker's toolbar: name and status with its buttons at the right, the floor a quiet line under it, then the tabs.
    The rows keep their boxes: the page measures .bar-main to decide which buttons fit and which go behind ⋯. */
@@ -427,7 +430,13 @@ dialog.palette { margin-top: 16vh; border-radius: 14px; }
 .main [data-view="tower/card"] .bar-sub { color: var(--faint); font-size: var(--fs-xs); }
 .main [data-view] .call { font-family: var(--ui); font-weight: 600; letter-spacing: 0; }
 .main [data-view] .bar-info .call, .main [data-view] .ask .call { font: 700 var(--fs-xl)/1 var(--display); letter-spacing: -.01em; }
+/* A worker with a title is headed by it, its callsign a small name under it. */
+.main [data-view="tower/card"] .head-title { font: 700 var(--fs-xl)/1.2 var(--display); letter-spacing: -.01em; }
+.main [data-view="tower/card"].titled .bar-info .call { font: 600 var(--fs-s)/1 var(--ui); letter-spacing: 0; }
 .main [data-view] .bar-actions button:not(.icon-btn) { min-height: 26px; padding: 0 var(--sp-m); font-size: var(--fs-s); }
+/* Let go and Send home are icons among the others: no box, no word's padding. */
+.main [data-view="tower/card"] .bar-actions .verb:not(.primary) { padding: 0; border-color: transparent; background: transparent; }
+.main [data-view="tower/card"] .bar-actions .verb:not(.primary):hover { background: color-mix(in oklab, var(--ink) 8%, transparent); }
 .main [data-view] .bar-line { margin-top: var(--sp-s); }
 
 /* Tabs: quiet words, the open one on a soft plate, as a toolbar's segmented control draws it. */
@@ -467,13 +476,10 @@ dialog.palette { margin-top: 16vh; border-radius: 14px; }
 :is(.settings-pop, #settings) .settings :is(input, select) { border: 1px solid var(--line); border-radius: var(--radius-s); background: var(--panel); }
 :is(.settings-pop, #settings) .settings :is(input, select):focus-visible { outline: 3px solid color-mix(in oklab, var(--accent) 35%, transparent); outline-offset: 0; border-color: var(--accent); }
 
-/* Floor signs outside the sidebar (the new worker's form, the shell picker) match the sidebar's: a small mark. */
-.spawn-form header .sign { padding: var(--sp-2xs) var(--sp-s); background: transparent; border: 0; box-shadow: none; color: var(--ink); }
-.spawn-form header .sign .num { min-width: 18px; min-height: 18px; padding: 0 3px; border-radius: 5px; font: 700 10px/1 var(--ui); }
-.spawn-form header .sign .name { font: 600 var(--fs-m)/1.35 var(--ui); text-transform: none; letter-spacing: 0; }
-.spawn-form header { padding: var(--sp-l) var(--sp-xl); }
+/* The new worker's form and the shell picker. */
 .spawn-form :is(input, textarea, select) { border-radius: var(--radius-s); }
-.spawn-form :is(input, textarea, select):focus-visible { outline: 3px solid color-mix(in oklab, var(--accent) 35%, transparent); outline-offset: 0; border-color: var(--accent); }
+/* The prompt's own box, a <tower-composer>, already takes the accent while it is written in. */
+.spawn-form :is(input, textarea, select):not(tower-composer *):focus-visible { outline: 3px solid color-mix(in oklab, var(--accent) 35%, transparent); outline-offset: 0; border-color: var(--accent); }
 .shell-pick .pick-floor { box-shadow: none; color: var(--faint); font-size: var(--fs-xs); font-weight: 600; }
 .shell-pick .pick-floor::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: var(--sp-s); border-radius: 50%; background: var(--p, var(--deco)); }
 .shell-pick button { border-radius: var(--radius-s); }
@@ -655,27 +661,13 @@ body:has(.side[data-wait-tone="quiet"]) tower-rail [data-rail-entry="floors"] .r
 .main [data-view="tower/card"] .ask .lobby-gist { display: block; overflow: hidden; color: var(--muted); font-size: var(--fs-s); white-space: nowrap; text-overflow: ellipsis; }
 .main [data-view="tower/card"] .ask button { min-height: 28px; border-radius: var(--radius-s); }
 
-/* The Brief: a conversation, not a log. Borderless bubbles, yours tinted in the accent at the right, the agent's on a
-   soft plate at the left at a reading measure; their labels quiet, their copy buttons only while pointed at; each
-   conversation opened by a centred rule. */
-.main .brief-view .bubble { border: 0; padding: var(--sp-m) var(--sp-l) var(--sp-m); border-radius: 14px; }
-.main .brief-view .bubble.you { max-width: min(72%, 680px); background: color-mix(in oklab, var(--accent) 13%, var(--panel)); border-bottom-right-radius: 4px; }
-.main .brief-view .bubble.agent { justify-self: start; max-width: min(100%, 84ch); background: var(--panel-2); border-bottom-left-radius: 4px; }
-.main .brief-view .bubble.peer { border: 1px dashed var(--line-strong); }
-.main .brief-view .bubble.sent { border: 1px dashed var(--line); }
-.main .brief-view .bubble.step { padding: var(--sp-2xs) 0; background: none; }
-.main .brief-view .bubble > header { font: 600 var(--fs-xs)/1.3 var(--ui); letter-spacing: .02em; color: var(--faint); }
-.main .brief-view .bubble > header .acts { opacity: 0; transition: opacity .12s ease-out; }
-.main .brief-view .bubble:is(:hover, :focus-within) > header .acts { opacity: 1; }
-.main .brief-view .bubble > header button { border: 0; border-radius: var(--radius-s); background: color-mix(in oklab, var(--ink) 6%, transparent); font-weight: 500; }
-.main .brief-view .brief-conv > h4 { display: flex; align-items: center; gap: var(--sp-m); color: var(--faint); font: 500 var(--fs-xs)/1 var(--ui); letter-spacing: 0; text-transform: none; }
-.main .brief-view .brief-conv > h4::before, .main .brief-view .brief-conv > h4::after { content: ''; flex: 1; border-top: 1px solid var(--line); }
-.main .brief-view .brief-conv + .brief-conv { border-top: 0; }
+/* The Brief: the tower draws it as message rows; its toolbar's choices are Lobby's segments. */
 .main .brief-view .brief-bar .seg { padding: 2px; border-radius: var(--radius-s); background: color-mix(in oklab, var(--ink) 7%, transparent); }
 .main .brief-view .brief-bar .seg button { border: 0; border-radius: 5px; font-weight: 500; }
 .main .brief-view .brief-bar .seg button.on { box-shadow: var(--card-shadow); }
 
-/* Reviews: notes as soft cards, a new one marked by an accent edge; the composer a plain field with an accent ring. */
+/* Reviews, on a tower before v2.128.0 (a newer one draws a review as Messages draws a thread): notes as soft cards, a
+   new one marked by an accent edge; the composer a plain field with an accent ring. */
 .main .reviews-panel .note { border: 0; border-radius: var(--radius); background: var(--panel-2); box-shadow: none; }
 .main .reviews-panel .note.new, .main .reviews-panel .note.mine { box-shadow: inset 3px 0 0 var(--accent); }
 .main .reviews-panel .note.resolved { background: transparent; box-shadow: inset 0 0 0 1px var(--line); }
@@ -772,7 +764,7 @@ body:has(.side.on-stats) .main .stats-side { display: block; flex: 1; min-height
   border-radius: var(--radius); box-shadow: var(--shadow-pop); opacity: .97; }
 .lobby-ghost .sess { margin: 0; background: var(--panel); box-shadow: none; outline: 0; }
 .lobby-ghost .sess.sel { background: var(--accent-wash); }
-.lobby-ghost .crew-grip, .lobby-ghost .act { display: none; }
+.lobby-ghost :is(.crew-grip, .act, tower-menu-button) { display: none; }
 @media (prefers-reduced-motion: reduce) { .lobby-ghost { rotate: none; scale: none; } }
 :root[data-motion='reduce'] .lobby-ghost { rotate: none; scale: none; }
 body:has(.lobby-ghost), body:has(.lobby-ghost) * { cursor: grabbing !important; }
