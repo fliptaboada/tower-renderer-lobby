@@ -6,10 +6,10 @@ fixes or polishes what is there.
 
 ## [Unreleased]
 
-## [0.14.0] - 2027-01-01
+## [0.14.0] - 2027-01-02
 
 ### Changed
-- Lobby now runs the tower's page as of v2.130.0 (commit 15a0203f), so it needs a tower at API 2.205 or newer within
+- Lobby now runs the tower's page as of v2.131.0 (commit 7a5c7bdd), so it needs a tower at API 2.205 or newer within
   2.x (v2.124.0 and later). On an older tower the tower refuses it and `tower extensions` says why; Lobby 0.13.0 still
   runs there.
 - A worker is headed by its title, on its card and in its header, with its callsign small under it: the title an

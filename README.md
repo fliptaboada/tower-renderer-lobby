@@ -109,7 +109,7 @@ Lobby is two files over a copy of the stock page, and touches nothing in the tow
 
 It builds on the page's element ids and classes, which are not a contract between tower versions: that is why Lobby
 carries the page it was checked with, instead of copying each tower's own. To check Lobby on another page, give
-`sync.sh` its checkout: `./sync.sh ~/code/the-tower`. Last checked with the tower at v2.130.0-21-g15a0203f (API 2.210), at its commit 15a0203f.
+`sync.sh` its checkout: `./sync.sh ~/code/the-tower`. Last checked with the tower at v2.131.0 (API 2.210), at its commit 7a5c7bdd.
 
 ## Recording the demo
 
